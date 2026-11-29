@@ -87,7 +87,7 @@
 | `userstoggleanyway` | `users` — `USERS_TOGGLE_READS` → `USERS_TOGGLE_ANYWAY` | แถวที่ใบรับงานบอกว่ามันค้ำไว้ *a suspension whose reload is refused says the refusal and not that it suspended* · ที่มา `docs/acceptance/11-user-accounts.md:1533` |
 | `studentssaveanyway` | `students` — `STUDENTS_BY_HAND_READS` → `STUDENTS_BY_HAND_ANYWAY` | แถวที่ใบรับงานบอกว่ามันค้ำไว้ *an addition whose reload is refused says the refusal and not that it added* · ที่มา `docs/acceptance/17-students.md:476` |
 | `studentsmovedanyway` | `students` — `MOVED_READS` → `MOVED_ANYWAY` | แถวที่ใบรับงานบอกว่ามันค้ำไว้ *a sentence handed to the page move is not said when that page is refused* · ที่มา `docs/acceptance/17-students.md:478` |
-| `studentsdrewunsaid` | `students` — `DREW_READS` → `DREW_UNSAID` | แถวที่ใบรับงานบอกว่ามันค้ำไว้ *a sentence handed to the page move is said when that page draws* · ที่มา `docs/acceptance/17-students.md:477` |
+| `studentsdrewunsaid` | `students` — `DREW_READS` → `DREW_UNSAID` · **เล็งใหม่ #324 (29 พ.ย. 2569)** ที่ `DREW_READS` เอง เพราะบรรทัดพูดเป็น updater ของ #337 — ความผิดเดิม กวาดซ้ำใน #324 | แถวที่ใบรับงานบอกว่ามันค้ำไว้ *a sentence handed to the page move is said when that page draws* · ที่มา `docs/acceptance/17-students.md:477` |
 | `offeringssaveanyway` | `offerings` — บล็อกที่ถูกแทน ท้ายของมัน `await drawing(() => onScreen.current === drawing)` → `if (showing.current === sent) setNotice(said)` | แถวที่ใบรับงานบอกว่ามันค้ำไว้ *a เปิดรายวิชา whose reload is refused says the refusal and not that it opened* · ที่มา `docs/acceptance/23-offerings.md:804` |
 | `offeringscopyanyway` | `offerings` — `OFFERINGS_BY_HAND_READS` → `OFFERINGS_BY_HAND_ANYWAY` | แถวที่ใบรับงานบอกว่ามันค้ำไว้ *a คัดลอก whose reload is refused says the refusal and not that it copied* · ที่มา `docs/acceptance/23-offerings.md:805` |
 | `offeringsremovalanyway` | `offerings` — บล็อกที่ถูกแทน ท้ายของมัน `await reader(() => onScreen.current === reader)` → `if (showing.current === sent) setNotice(said)` | แถวที่ใบรับงานบอกว่ามันค้ำไว้ *a ยกเลิกการเปิด whose reload is refused says the refusal and not that it cancelled* · ที่มา `docs/acceptance/23-offerings.md:806` |
@@ -226,13 +226,15 @@ MOVED_ANYWAY = (
 # #205 - the sentence is said only by the read it is of.
 # #246, 29 ต.ค. 2569 - เล็งใหม่ เพราะคำตอบของเจ้าของงานวันนั้นแยกบล็อกของประโยค
 # เป็นสองกิ่ง ความผิดคงเดิมทั้งก้อน คือวาดแล้วไม่พูดอะไรเลย (#203)
+# #324, 29 พ.ย. 2569 - เล็งใหม่ที่เดิม เพราะบรรทัดพูดเป็น updater ของ #337 แล้ว ความผิดคงเดิม
 DREW_READS = (
     "        setData(answer)\n"
     "        if (waiting.current && waiting.current.of === key) {\n"
     "          if (formShown.current) {\n"
     "            waiting.current = { ...waiting.current, held: true }\n"
     "          } else {\n"
-    "            setNotice(waiting.current.said)\n"
+    "            const said = waiting.current.said\n"
+    "            setNotice(shown => (shown?.error ? shown : said))\n"
     "          }\n"
     "        }\n"
 )

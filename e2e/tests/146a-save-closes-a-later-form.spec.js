@@ -1061,7 +1061,9 @@ test.describe('ข้อมูลนักศึกษากลาง (Students.
     await page.getByLabel(CODE).fill('61146001');
     await page.getByLabel('ชื่อ', { exact: true }).fill('นักศึกษา');
     await page.getByLabel('นามสกุล', { exact: true }).fill('ของแถว 146');
-    await page.getByLabel('หลักสูตร').selectOption(PROGRAM);
+    // #324 (29 November 2569): the register's filter is on screen under the
+    // form dialog, so the form's picker is the one inside it.
+    await page.getByRole('dialog').getByLabel('หลักสูตร').selectOption(PROGRAM);
 
     const write = await gate(page, /^\/api\/students$/, isWrite, answer);
     await button(page, 'บันทึก').click();
@@ -1094,6 +1096,17 @@ test.describe('ข้อมูลนักศึกษากลาง (Students.
     expect(
       await page.getByText('บันทึกข้อมูลนักศึกษาเรียบร้อยแล้ว').count(),
       "the first save's banner",
+    ).toBe(0);
+    // #324 (29 November 2569): the banner is not drawn while the dialog is open,
+    // so the read above cannot fail; it is taken again with the form put away,
+    // where a sentence held for the list (#246) would be said (#303, as #320
+    // did for the screens above).
+    await button(page, 'ยกเลิก').click();
+    await expect(heading(page, ADD)).toBeHidden();
+    await page.waitForTimeout(SETTLE_MS);
+    expect(
+      await page.getByText('บันทึกข้อมูลนักศึกษาเรียบร้อยแล้ว').count(),
+      "the first save's banner with the form put away",
     ).toBe(0);
   });
 

@@ -53,7 +53,10 @@ async function addStudent(page, { code, first, last, program }) {
   await page.getByLabel('รหัสนักศึกษา').fill(code);
   await page.getByLabel('ชื่อ', { exact: true }).fill(first);
   await page.getByLabel('นามสกุล', { exact: true }).fill(last);
-  await page.getByLabel('หลักสูตร').selectOption(program);
+  // #324 (29 November 2569): the form is a dialog over the register, whose own
+  // หลักสูตร filter is on the screen with it, so the form's picker is the one
+  // inside the dialog (#116, as #322 and #323 found on their screens).
+  await page.getByRole('dialog').getByLabel('หลักสูตร').selectOption(program);
 
   const [response] = await Promise.all([
     page.waitForResponse(
