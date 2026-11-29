@@ -202,6 +202,9 @@ const LIST_SCREENS = [
   {
     name: 'รายวิชาในหลักสูตร',
     file: 'ProgramSubjects.js',
+    // #322: the form is a dialog over the list, with the page's banner
+    // behind its cover - the removal row reads it with the form put away.
+    dialog: true,
     account: ACCOUNTS.committee0501,
     open: (page) => openProgramSubjects(page),
     detail: /^\/api\/program-subjects\/\d+\/\d+$/,

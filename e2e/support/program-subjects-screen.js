@@ -75,9 +75,17 @@ const pairRow = (page, subjectId) =>
 // The หลักสูตร column went on 17 พ.ย. 2569: the list is one curriculum's.
 const CELL = { code: 0, name: 1, credits: 2, type: 3, status: 4 };
 
-/** The form's programme picker — the only select offering a programme code. */
+/**
+ * The form's programme picker — the only select **in the form dialog** offering a
+ * programme code. Scoped to the dialog since #322 (29 November 2569): the list is
+ * drawn under the dialog now, and its own programme filter offers the same codes,
+ * so the bare query found two (`234a`, `244a`, three reds on the first run).
+ */
 const programPicker = page =>
-  page.getByRole('combobox').filter({ has: page.locator('option[value="0501"]') });
+  page
+    .getByRole('dialog')
+    .getByRole('combobox')
+    .filter({ has: page.locator('option[value="0501"]') });
 
 /**
  * The list's own programme filter, drawn only when more than one is reached.
@@ -88,16 +96,20 @@ const programPicker = page =>
  * on it would hold whether or not a filter were drawn (#50). The form's picker
  * carries the same label, which is safe on this screen alone: the form is drawn
  * **in place of** the list, so the two are never on the screen together.
+ * Re-dated by #322 (29 November 2569): the form is a dialog over the list now,
+ * so the two **are** on the screen together, and whether this query is still
+ * unique while the dialog is open is unmeasured - the first run of #322 had no
+ * red on it, which says only that no row read it there.
  */
 const programFilter = page => page.getByRole('combobox', { name: 'หลักสูตร', exact: true });
 
 /** The form's บังคับ/เลือก picker. */
 const typePicker = page =>
-  page.getByRole('combobox').filter({ has: page.locator('option[value="required"]') });
+  page.getByRole('dialog').getByRole('combobox').filter({ has: page.locator('option[value="required"]') });
 
 /** The edit form's status picker, which is the way back from a deactivation. */
 const statusPicker = page =>
-  page.getByRole('combobox').filter({ has: page.locator('option[value="active"]') });
+  page.getByRole('dialog').getByRole('combobox').filter({ has: page.locator('option[value="active"]') });
 
 /**
  * The add form's catalogue list.

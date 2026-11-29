@@ -150,10 +150,9 @@ export default function ProgramSubjectForm({
   }
 
   return (
-    <ContentMotionDIV className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
-      <h2 className="mb-4 text-lg font-medium text-primary">
-        {editing ? 'แก้ไขรายวิชาในหลักสูตร' : 'เพิ่มรายวิชาเข้าหลักสูตร'}
-      </h2>
+    <ContentMotionDIV>
+      {/* The box and the heading are `components/FormDialog.js`' since #322
+          (29 November 2569): the form is a dialog over the list. */}
 
       <form onSubmit={submit} className="space-y-4">
         {/* #290: a dropdown that shows a name is as wide as a name, and one

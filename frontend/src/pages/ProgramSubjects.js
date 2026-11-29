@@ -12,6 +12,7 @@ import {
   SOME_IMPORTED_OUTSIDE,
 } from '../lib/outsideTheFilter'
 import Pager from '../components/Pager'
+import FormDialog from '../components/FormDialog'
 import ProgramSubjectForm from '../components/programSubjects/ProgramSubjectForm'
 import {
   createProgramSubject,
@@ -98,6 +99,10 @@ export default function ProgramSubjects() {
     : programs[0]?.program_id ?? ''
   const [loading, setLoading] = useState(true)
   const [notice, setNotice] = useState(null)
+  // The form dialog's own refusal - #322, #319's shape (`Departments.js`
+  // carries the reasons, and #307's answer on `Users.js` is where it comes
+  // from). Cleared by the effect beside `formShown` when the dialog goes.
+  const [refused, setRefused] = useState(null)
   // The import window, opened by นำเข้า… in the bar (#270).
   const [importing, setImporting] = useState(false)
   const [editing, setEditing] = useState(null)
@@ -109,6 +114,13 @@ export default function ProgramSubjects() {
   const [writing, setWriting] = useState(false)
   const [reading, setReading] = useState(false)
   const busy = writing || reading
+  /**
+   * Which opening of the form has its own save out - the owner's answer of
+   * 28 November 2569 (#336), which `FormDialog` asks every screen from #321
+   * on to hand it: Escape is inert only while *this* dialog's save is out.
+   * `Departments.js` carries the reasons.
+   */
+  const [savingOf, setSavingOf] = useState(null)
 
   const report = useCallback(error => {
     // A 401 already raises the shell's dialog; saying it again here would put a
@@ -160,11 +172,17 @@ export default function ProgramSubjects() {
           return HANDED_ON
         }
         setData(answer)
+        // #337 - the refusal wins, as #203's rule, which the owner gave to the
+        // dialog screens of #319-#334 (#322): a refusal that landed while the
+        // form dialog covered the banner has been read by nobody. The sentence
+        // is read out of the ref before the updater, because the `finally`
+        // below clears the ref before React runs it.
         if (waiting.current && waiting.current.of === key) {
           if (formShown.current) {
             waiting.current = { ...waiting.current, held: true }
           } else {
-            setNotice(waiting.current.said)
+            const said = waiting.current.said
+            setNotice(shown => (shown?.error ? shown : said))
           }
         }
       }
@@ -229,10 +247,24 @@ export default function ProgramSubjects() {
    * `load` just above. `frontend/src/pages/Plos.js` carries the measurement the
    * owner's answer rests on and what this ref is *of* (#185, #207).
    */
+  // #322 (29 November 2569): the docblock above was written while the form was
+  // drawn in place of the list. The list is drawn under the form dialog now,
+  // behind a cover nobody can read through, so *a form is shown* still means
+  // *the list the sentence is about is not in front of anybody* - the same
+  // reason by another mechanism, as #319 dated it in `Departments.js`.
   const formShown = useRef(false)
   useEffect(() => {
     formShown.current = Boolean(editing)
+    // #322 - the dialog's own refusal goes with the dialog (#307's shape).
+    if (!editing) setRefused(null)
   }, [editing])
+
+  // The save's refusal, in the dialog while it is open and on the page once it
+  // has gone - #322, #319's shape (`Departments.js`).
+  const refuse = error => {
+    if (!formShown.current) return report(error)
+    if (!error.expired) setRefused({ error: true, message: error.message })
+  }
 
   /**
    * The held sentence, said when the list comes back - #246.
@@ -244,6 +276,10 @@ export default function ProgramSubjects() {
    * and the filters are drawn in the branch the form replaces, so nothing can
    * move the key while a form is open. A control drawn outside that branch
    * would move it, and that is the condition that re-dates this.
+   * Re-dated by #322 (29 November 2569), as #319 re-dated `Departments.js`':
+   * the pager and the filters are drawn now, under the form dialog's cover,
+   * which takes the pointer and keeps the focus inside the box - still
+   * unreachable, by the cover rather than by the branch.
    *
    * The clearing here is the whole of it, the `finally` in `load` having stopped
    * clearing a held one: a sentence nothing clears is not a sentence that is
@@ -253,7 +289,14 @@ export default function ProgramSubjects() {
     if (editing) return
     const held = waiting.current
     if (!held?.held) return
-    if (held.of === readOf(page, program)) setNotice(held.said)
+    // #337 - the refusal wins here too, for the same reason as in `load`.
+    // Untested, 29 November 2569 (#339): as on `Subjects.js`, no row comes
+    // this way - a refusal and a held sentence would both have to land inside
+    // one opening of the form, and whether an import can be the other half
+    // was not measured. Not shown unreachable, so the clause stays.
+    if (held.of === readOf(page, program)) {
+      setNotice(shown => (shown?.error ? shown : held.said))
+    }
     waiting.current = null
   }, [editing, page, program])
 
@@ -367,6 +410,7 @@ export default function ProgramSubjects() {
   const save = async draft => {
     const sent = showing.current
     setWriting(true)
+    setSavingOf(sent)
     try {
       if (editing?.subject_id) {
         await updateProgramSubject(editing.program_id, editing.subject_id, draft)
@@ -402,9 +446,10 @@ export default function ProgramSubjects() {
       const drawing = onScreen.current
       await drawing(() => onScreen.current === drawing)
     } catch (error) {
-      if (showing.current === sent) report(error)
+      if (showing.current === sent) refuse(error)
     } finally {
       setWriting(false)
+      setSavingOf(of => (of === sent ? null : of))
     }
   }
 
@@ -467,9 +512,20 @@ export default function ProgramSubjects() {
 
   return (
     <div className={`space-y-6 ${CARD}`}>
-      <Notice notice={notice} />
+      {/* #322: behind the form dialog's cover while it is open, so the
+          dialog draws its own save's refusal and what lands here meanwhile
+          is read once it closes - #319's shape. */}
+      {!editing && <Notice notice={notice} />}
 
-      {editing ? (
+      {/* #322, `docs/ui-consistency.md` rule 8 (27 November 2569): the form is
+          a dialog over the list, no longer drawn in its place. */}
+      {editing && (
+        <FormDialog
+          title={editing.subject_id ? 'แก้ไขรายวิชาในหลักสูตร' : 'เพิ่มรายวิชาเข้าหลักสูตร'}
+          notice={refused}
+          saving={savingOf !== null && savingOf === showing.current}
+          onCancel={() => setEditing(null)}
+        >
         <ProgramSubjectForm
           value={editing}
           programs={programs}
@@ -477,12 +533,19 @@ export default function ProgramSubjects() {
           busy={busy}
           onSave={save}
           onCancel={() => {
-            setNotice(null)
+            // #322 - ยกเลิก no longer clears the page's notice (#307's answer,
+            // #319's shape): what is in it landed while the dialog was open
+            // and is read now.
             setEditing(null)
           }}
         />
-      ) : (
-        <>
+        </FormDialog>
+      )}
+
+      {/* #322: the list is drawn under the dialog now, not instead of it; the
+          fragment and its indentation are kept so the mutants quoting this
+          block still find it (#189). */}
+      <>
           <PageHeader
             heading={<ContentTitle icon={TITLE_ICON}>รายวิชาในหลักสูตร</ContentTitle>}
             importLabel="นำเข้ารายวิชา"
@@ -662,8 +725,7 @@ export default function ProgramSubjects() {
             onPage={setPage}
             busy={busy}
           />
-        </>
-      )}
+      </>
 
       <ConfirmDialog
         open={Boolean(removing)}
