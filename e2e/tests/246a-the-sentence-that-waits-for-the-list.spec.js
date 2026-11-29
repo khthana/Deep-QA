@@ -161,10 +161,15 @@ test('a removal says nothing over a form that replaced the list, and says it whe
     page.getByRole('heading', { name: 'เพิ่มผลการเรียนรู้ของหลักสูตร' }),
     'the form the person asked for',
   ).toBeVisible();
+  // Until 29 November 2569 this read `table` with a count of 0 - *drawn in place
+  // of the list, which is the whole reason this was a question*. #323 put the
+  // form in a dialog over the list, so the list is drawn and nobody can read it
+  // through the cover: the reason is the same, by another mechanism (#319's
+  // note in `Departments.js`), and what is read is the dialog.
   await expect(
-    page.locator('table'),
-    'drawn in place of the list, which is the whole reason this was a question',
-  ).toHaveCount(0);
+    page.getByRole('dialog'),
+    'a dialog over the list, whose cover nobody reads the list through',
+  ).toBeVisible();
 
   // `answered` says the answer reached the page and nothing about what it was,
   // so the status is read off the response itself - waited for before the gate

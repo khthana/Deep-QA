@@ -37,6 +37,13 @@ const { openAt } = require('./navigation');
  * So both curriculum selects are found the same way, by an option carrying a
  * curriculum code, and what tells them apart is that they are never drawn at
  * the same time: the form replaces the table rather than sitting beside it.
+ *
+ * #323 (29 November 2569) expired that last sentence: the form is a dialog
+ * over the list, so the list's filter is drawn while the form's picker is. The
+ * form's pickers are found inside `getByRole('dialog')` since then, the same
+ * query scoped rather than a new one, so #101's option is still what finds
+ * them. The paragraph above is kept as the record of why it held until then
+ * (#54).
  */
 
 const PLOS = '/main/plos';
@@ -86,6 +93,11 @@ function waitForReach(page) {
  * The table is asked to be visible first so that a wait which runs out while
  * the form is still up - the form replaces the table - says that, rather than
  * failing on a cell of a table that is not there.
+ *
+ * Expired by #323 (29 November 2569): the form is a dialog over the table, so
+ * the table is visible while it is up and this first wait no longer says the
+ * form has gone. It is kept as the wait for a drawn table; a caller that needs
+ * the form gone waits for the dialog, as `133a`'s save row does.
  */
 async function untilListed(page) {
   const table = page.locator('table');
@@ -137,8 +149,9 @@ const CURRICULA = 'option[value="0501"], option[value="0503"]';
 const curriculumSelect = page =>
   page.getByRole('combobox').filter({ has: page.locator(CURRICULA) });
 
-/** The form's curriculum picker. Drawn only while the form is. */
-const programPicker = curriculumSelect;
+/** The form's curriculum picker - inside the form dialog since #323. */
+const programPicker = page =>
+  page.getByRole('dialog').getByRole('combobox').filter({ has: page.locator(CURRICULA) });
 
 /**
  * The list's own curriculum filter, drawn only when more than one is reached.
@@ -146,20 +159,38 @@ const programPicker = curriculumSelect;
  * The same query as the form's picker, for the reason in the header: the two
  * are never on screen together, and anything that told them apart would have
  * to be the option #101 is about.
+ *
+ * Re-dated by #323 (29 November 2569): they are on screen together while the
+ * form dialog is open, so the sentence above about one query is history - the
+ * form's picker is the query scoped to the dialog, and this is the same query
+ * kept outside it. Not by accessible name, as `program-subjects-screen.js`
+ * finds its filter: the form's picker is labelled หลักสูตร as well (`PloForm`),
+ * so the name answers for both. `133a`'s save row measured the overlap the
+ * first day - it
+ * reads the filter while an edit form is up, and this query found both
+ * selects. So the filter is the curriculum select **outside** the dialog,
+ * still found by #101's option and not by anything the rows are about.
  */
-const programFilter = curriculumSelect;
+const programFilter = page =>
+  curriculumSelect(page).and(page.locator('select:not([role="dialog"] select)'));
 
 /** The form's ประเภท picker. */
 const typePicker = page =>
-  page.getByRole('combobox').filter({ has: page.locator('option[value="knowledge"]') });
+  page
+    .getByRole('dialog')
+    .getByRole('combobox')
+    .filter({ has: page.locator('option[value="knowledge"]') });
 
 /** The form's ข้อหลัก picker — the one whose empty option says so in words. */
 const parentPicker = page =>
-  page.getByRole('combobox').filter({ hasText: 'ไม่มี — เป็นข้อหลัก' });
+  page.getByRole('dialog').getByRole('combobox').filter({ hasText: 'ไม่มี — เป็นข้อหลัก' });
 
 /** The edit form's status picker, which is the way back from a deactivation. */
 const statusPicker = page =>
-  page.getByRole('combobox').filter({ has: page.locator('option[value="active"]') });
+  page
+    .getByRole('dialog')
+    .getByRole('combobox')
+    .filter({ has: page.locator('option[value="active"]') });
 
 /** The labels a picker offers, in the order it offers them. */
 const offeredLabels = picker =>

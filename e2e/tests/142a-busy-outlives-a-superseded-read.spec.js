@@ -245,6 +245,9 @@ const LIST_SCREENS = [
   {
     name: 'ผลการเรียนรู้ระดับหลักสูตร',
     file: 'Plos.js',
+    // #323: the form is a dialog over the list, with the page's banner
+    // behind its cover - the removal row reads it with the form put away.
+    dialog: true,
     account: ACCOUNTS.departmentAdmin05,
     open: (page) => openPlos(page),
     detail: /^\/api\/plos\/\d+$/,

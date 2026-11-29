@@ -166,10 +166,12 @@ MUTANTS = {
                         "      }\n",
                         "      waiting.current = { of: program, said }\n"),
 
+    # #323 (29 พ.ย. 2569) เล็งใหม่: คำปฏิเสธของการบันทึกไปทาง `refuse` (ในหน้าต่างขณะเปิด)
+    # ความผิดคงเดิม คือถอดการ์ดออก คำปฏิเสธที่ถูกแซงจึงขึ้นในหน้าต่างของฟอร์มที่เปิดทีหลัง
     'ploreported': ('plopage',
-                    "      if (showing.current === sent) report(error)\n"
+                    "      if (showing.current === sent) refuse(error)\n"
                     "    } finally {\n",
-                    "      report(error)\n"
+                    "      refuse(error)\n"
                     "    } finally {\n"),
 
     # ---- Rubric -------------------------------------------------------------

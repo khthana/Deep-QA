@@ -72,12 +72,14 @@ USERS_SAYS_ITS_OWN = (
 # เป็นสองกิ่ง ข้ออ้างของทั้งสองตัวคงเดิม — แถวลบของ `238a` ไม่เปิดฟอร์ม กิ่งที่เดินจึงเป็นกิ่งที่พูด
 # แต่ `plosneversays` เวลานี้เอาการเก็บประโยคไว้ออกด้วย มันจึงฆ่าแถวของ `246a` ด้วย
 # หนึ่งมัตแตนต์ฆ่าหลายแถวคือหลายข้ออ้างเรื่องการไปถึง ไม่ใช่ข้อเดียวนับซ้ำ (#191)
+# #323 (29 พ.ย. 2569) เล็งใหม่อย่างของ Users ใน #337 - ประโยคพูดผ่าน updater ความผิดของสองตัวคงเดิม
 PLOS_SAYS_ITS_OWN = (
     '        if (waiting.current && waiting.current.of === program) {\n'
     '          if (formShown.current) {\n'
     '            waiting.current = { ...waiting.current, held: true }\n'
     '          } else {\n'
-    '            setNotice(waiting.current.said)\n'
+    '            const said = waiting.current.said\n'
+    '            setNotice(shown => (shown?.error ? shown : said))\n'
     '          }\n'
     '        }\n'
 )
@@ -100,7 +102,8 @@ MUTANTS = {
         '          if (formShown.current) {\n'
         '            waiting.current = { ...waiting.current, held: true }\n'
         '          } else {\n'
-        '            setNotice(waiting.current.said)\n'
+        '            const said = waiting.current.said\n'
+        '            setNotice(shown => (shown?.error ? shown : said))\n'
         '          }\n'
         '        }\n'),
     'plosneversays': ('plos', PLOS_SAYS_ITS_OWN, ''),

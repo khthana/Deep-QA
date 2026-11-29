@@ -77,11 +77,13 @@ FILES = {
 
 # สมอยึดกับโค้ดที่มัตแตนต์ทำให้พัง ไม่ใช่คอมเมนต์ข้างมัน (#121, #123) — คอมเมนต์ของ #246
 # จึงอยู่เหนือบล็อก ที่เดียวกับที่ #238 ย้ายของตัวเองไปไว้เมื่อ 28 ต.ค. 2569
+# #323 (29 พ.ย. 2569) เล็งใหม่: ประโยคพูดผ่าน updater ของ #337 ความผิดคงเดิม คือพูดทันที
 HELD_OR_SAID = (
     '          if (formShown.current) {\n'
     '            waiting.current = { ...waiting.current, held: true }\n'
     '          } else {\n'
-    '            setNotice(waiting.current.said)\n'
+    '            const said = waiting.current.said\n'
+    '            setNotice(shown => (shown?.error ? shown : said))\n'
     '          }\n'
 )
 
@@ -102,7 +104,8 @@ KEEPS_A_HELD_ONE = '        if (!waiting.current?.held) waiting.current = null\n
 MUTANTS = {
     # ข้อ ก: พูดทันที ไม่ถามว่ามีอะไรแทนที่รายการอยู่ไหม — พฤติกรรมก่อน 29 ต.ค. 2569
     'saysitovertheform': ('plos', HELD_OR_SAID,
-        '          setNotice(waiting.current.said)\n'),
+        '          const said = waiting.current.said\n'
+        '          setNotice(shown => (shown?.error ? shown : said))\n'),
     # ข้อ ข: ทิ้งประโยคที่ค้างอยู่ตอนเปิดฟอร์ม คนจึงไม่ได้อ่านคำยืนยันของการลบเลย
     'dropsitwhentheformopens': ('plos', OPENS_THE_FORM,
         '              asked.current = null\n'

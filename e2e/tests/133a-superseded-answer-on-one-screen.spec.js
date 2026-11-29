@@ -554,6 +554,10 @@ test('a list a save reloads does not land on top of the หลักสูตร
 
     // The filter comes back when `editing` is cleared, which is before the
     // reload is awaited — so this is a wait for the screen, not a sleep.
+    // #323 (29 November 2569): the filter is drawn under the form dialog now,
+    // so being visible no longer says the form has gone - the wait is for the
+    // dialog to leave, which is what `editing` being cleared draws.
+    await expect(page.getByRole('dialog'), 'the form the save closed').toHaveCount(0);
     const filter = programFilter(page);
     await expect(filter).toBeVisible();
     await filter.selectOption(OTHER_PROGRAM);

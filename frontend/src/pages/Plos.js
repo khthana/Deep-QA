@@ -6,6 +6,7 @@ import { alsoOutside, outsideFilter } from '../lib/outsideTheFilter'
 import Notice from '../components/Notice'
 import PageHeader from '../components/PageHeader'
 import RowAction, { RowActions } from '../components/RowAction'
+import FormDialog from '../components/FormDialog'
 import PloForm from '../components/plos/PloForm'
 import {
   createPlo,
@@ -80,6 +81,10 @@ export default function Plos() {
   const [formOutcomes, setFormOutcomes] = useState([])
   const [loading, setLoading] = useState(true)
   const [notice, setNotice] = useState(null)
+  // The form dialog's own refusal - #323, #319's shape (`Departments.js`
+  // carries the reasons, and #307's answer on `Users.js` is where it comes
+  // from). Cleared by the effect beside `formShown` when the dialog goes.
+  const [refused, setRefused] = useState(null)
   const [editing, setEditing] = useState(null)
   const [removing, setRemoving] = useState(null)
   /**
@@ -89,6 +94,13 @@ export default function Plos() {
   const [writing, setWriting] = useState(false)
   const [reading, setReading] = useState(false)
   const busy = writing || reading
+  /**
+   * Which opening of the form has its own save out - the owner's answer of
+   * 28 November 2569 (#336), which `FormDialog` asks every screen from #321
+   * on to hand it: Escape is inert only while *this* dialog's save is out.
+   * `Departments.js` carries the reasons.
+   */
+  const [savingOf, setSavingOf] = useState(null)
 
   const report = useCallback(error => {
     // A 401 already raises the shell's dialog; saying it again here would put a
@@ -166,13 +178,20 @@ export default function Plos() {
       // list under it. `held` is what stops the `finally` below throwing it
       // away, and the effect beside `formShown` is what says it and what clears
       // it.
+      //
+      // #337 - the refusal wins, as #203's rule, which the owner gave to the
+      // dialog screens of #319-#334 (#323, 29 November 2569): a refusal that
+      // landed while the form dialog covered the banner has been read by
+      // nobody. The sentence is read out of the ref before the updater,
+      // because the `finally` below clears the ref before React runs it.
       if (isCurrent()) {
         setPlos(rows)
         if (waiting.current && waiting.current.of === program) {
           if (formShown.current) {
             waiting.current = { ...waiting.current, held: true }
           } else {
-            setNotice(waiting.current.said)
+            const said = waiting.current.said
+            setNotice(shown => (shown?.error ? shown : said))
           }
         }
       }
@@ -270,10 +289,24 @@ export default function Plos() {
    * #201's or #207's key rules reach it: it is asked *is anything drawn in
    * place of the list now*, a question with no coordinate.
    */
+  // #323 (29 November 2569): the docblock above was written while the form was
+  // drawn in place of the list. The list is drawn under the form dialog now,
+  // behind a cover nobody can read through, so *a form is shown* still means
+  // *the list the sentence is about is not in front of anybody* - the same
+  // reason by another mechanism, as #319 dated it in `Departments.js`.
   const formShown = useRef(false)
   useEffect(() => {
     formShown.current = Boolean(editing)
+    // #323 - the dialog's own refusal goes with the dialog (#307's shape).
+    if (!editing) setRefused(null)
   }, [editing])
+
+  // The save's refusal, in the dialog while it is open and on the page once it
+  // has gone - #323, #319's shape (`Departments.js`).
+  const refuse = error => {
+    if (!formShown.current) return report(error)
+    if (!error.expired) setRefused({ error: true, message: error.message })
+  }
 
   /**
    * The held sentence, said when the list comes back - #246, the owner's answer
@@ -301,7 +334,11 @@ export default function Plos() {
    * curriculum filter is drawn in the branch the form replaces, so nothing can
    * move `program` while the form is open and no row can build the situation. A
    * filter drawn outside that branch would move it, and that is the condition
-   * that re-dates this. The clearing here is the whole of it, the
+   * that re-dates this.
+   * Re-dated by #323 (29 November 2569), as #319 re-dated `Departments.js`':
+   * the filter is drawn now, under the form dialog's cover, which takes the
+   * pointer and keeps the focus inside the box - still unreachable, by the
+   * cover rather than by the branch. The clearing here is the whole of it, the
    * `finally` in `load` having stopped clearing a held one: a sentence nothing
    * clears is not a sentence that is lost, it is one the next read says over a
    * list it is not about (#205, #137).
@@ -310,7 +347,13 @@ export default function Plos() {
     if (editing) return
     const held = waiting.current
     if (!held?.held) return
-    if (held.of === program) setNotice(held.said)
+    // #337 - the refusal wins here too, for the same reason as in `load`.
+    // Untested, 29 November 2569 (#339): as on `Subjects.js`, no row comes
+    // this way - a refusal and a held sentence would both have to land inside
+    // one opening of the form. Not shown unreachable, so the clause stays.
+    if (held.of === program) {
+      setNotice(shown => (shown?.error ? shown : held.said))
+    }
     waiting.current = null
   }, [editing, program])
 
@@ -461,6 +504,7 @@ export default function Plos() {
   const save = async draft => {
     const sent = showing.current
     setWriting(true)
+    setSavingOf(sent)
     try {
       if (editing?.outcome_id) await updatePlo(editing.outcome_id, draft)
       else await createPlo(draft)
@@ -507,10 +551,20 @@ export default function Plos() {
       const drawing = onScreen.current
       await drawing(() => onScreen.current === drawing)
     } catch (error) {
-      if (showing.current === sent) report(error)
+      if (showing.current === sent) refuse(error)
     } finally {
       setWriting(false)
+      setSavingOf(of => (of === sent ? null : of))
     }
+  }
+
+  // Forgotten rather than left behind: a curriculum the form was on and the
+  // table is not would otherwise send a request for its outcomes the next time
+  // the filter moves, for a form that is no longer open. One function since
+  // #323, because the dialog's Escape and the form's ยกเลิก both close it.
+  const closeForm = () => {
+    setEditing(null)
+    setFormProgram('')
   }
 
   // The sentence belongs to the screen that was asked - #202. Only the sentence
@@ -552,9 +606,20 @@ export default function Plos() {
 
   return (
     <div className={`space-y-6 ${CARD}`}>
-      <Notice notice={notice} />
+      {/* #323: behind the form dialog's cover while it is open, so the
+          dialog draws its own save's refusal and what lands here meanwhile
+          is read once it closes - #319's shape. */}
+      {!editing && <Notice notice={notice} />}
 
-      {editing ? (
+      {/* #323, `docs/ui-consistency.md` rule 8 (27 November 2569): the form is
+          a dialog over the list, no longer drawn in its place. */}
+      {editing && (
+        <FormDialog
+          title={editing.outcome_id ? 'แก้ไขผลการเรียนรู้ของหลักสูตร' : 'เพิ่มผลการเรียนรู้ของหลักสูตร'}
+          notice={refused}
+          saving={savingOf !== null && savingOf === showing.current}
+          onCancel={closeForm}
+        >
         <PloForm
           value={editing}
           plos={parentPool}
@@ -564,17 +629,19 @@ export default function Plos() {
           onSave={save}
           onProgramChange={setFormProgram}
           onCancel={() => {
-            setNotice(null)
-            setEditing(null)
-            // Forgotten rather than left behind: a curriculum the form was on
-            // and the table is not would otherwise send a request for its
-            // outcomes the next time the filter moves, for a form that is no
-            // longer open.
-            setFormProgram('')
+            // #323 - ยกเลิก no longer clears the page's notice (#307's answer,
+            // #319's shape): what is in it landed while the dialog was open
+            // and is read now.
+            closeForm()
           }}
         />
-      ) : (
-        <>
+        </FormDialog>
+      )}
+
+      {/* #323: the list is drawn under the dialog now, not instead of it; the
+          fragment and its indentation are kept so the mutants quoting this
+          block still find it (#189). */}
+      <>
           <PageHeader
             heading={<ContentTitle icon={TITLE_ICON}>ผลการเรียนรู้ระดับหลักสูตร</ContentTitle>}
             addLabel="เพิ่มผลการเรียนรู้"
@@ -722,8 +789,7 @@ export default function Plos() {
               </tbody>
             </table>
           </div>
-        </>
-      )}
+      </>
 
       <ConfirmDialog
         open={Boolean(removing)}

@@ -306,6 +306,10 @@ const LIST_SCREENS = [
   {
     name: 'ผลการเรียนรู้ระดับหลักสูตร',
     file: 'Plos.js',
+    // #323 (29 November 2569): the form is a dialog over the list, as on
+    // รายวิชาในหลักสูตร above (#322) - the banner is read again with the form
+    // put away.
+    dialog: true,
     account: ACCOUNTS.departmentAdmin05,
     open: (page) => openPlos(page),
     detail: /^\/api\/plos\/\d+$/,

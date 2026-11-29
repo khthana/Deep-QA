@@ -80,7 +80,11 @@ const {
  *   clears `editing` and calls `load` in the same tick, so there is no moment
  *   at which the filter is on screen and the loader not yet read. Measured on
  *   15 October 2569 by reading the order in the file; `133a`'s seventh row owns
- *   that caller's superseded-answer claim, and it keeps it.
+ *   that caller's superseded-answer claim, and it keeps it. Re-dated by #323
+ *   (29 November 2569): the form is a dialog over the table, so the filter is
+ *   drawn while the write is out and only the cover keeps a person from it -
+ *   a `selectOption` is not stopped by a cover (#86). Unreachable for a
+ *   person still, by another mechanism; not measured for the tool.
  *
  * Measured against the unfixed code before either mutant was written (#203):
  * both rows red at the curriculum the handler asked for again — `0501`, the one

@@ -26,6 +26,7 @@ const {
 const {
   openPlos,
   programPicker: outcomeSelect,
+  programFilter: outcomeFilter,
   openAddForm: openOutcomeForm,
   filterTo: filterOutcomesTo,
 } = require('../support/plos-screen');
@@ -277,12 +278,14 @@ test('the outcome form does not open on the retired curriculum the list is filte
     // This screen opens on the first curriculum *still running*, so with
     // `0501` switched off it lands on `0503` by its own rule and the retired
     // one is reached by a press — which is the way in this row is about. One
-    // locator answers for the filter and for the form's picker, the two never
-    // being on screen together (`plos-screen.js`).
+    // locator answered for the filter and for the form's picker until #323
+    // (29 November 2569), the two never being on screen together; the form is
+    // a dialog over the list since, so the filter is read by its own
+    // locator (`plos-screen.js`).
     await filterOutcomesTo(page, RETIRED);
 
     await expect(
-      outcomeSelect(page),
+      outcomeFilter(page),
       'the list is filtered to the curriculum that was switched off',
     ).toHaveValue(RETIRED);
 

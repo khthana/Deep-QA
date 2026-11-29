@@ -200,6 +200,8 @@ MUTANTS = {
     # #246, 29 ต.ค. 2569 - เล็งใหม่ เพราะคำตอบของเจ้าของงานวันนั้นแยกบล็อก
     # ของกุญแจเป็นสองกิ่ง ความผิดคงเดิมทั้งก้อน คือถอด `isCurrent()` ออก คำตอบเก่าจึงชนะ
     # (#203 - การเล็งใหม่ที่ซื่อสัตย์คือการรักษาความผิดไว้ ไม่ใช่การหาบรรทัดให้เจอ)
+    # #323 (29 พ.ย. 2569) เล็งใหม่ทั้งสองครึ่ง เพราะประโยคพูดผ่าน updater ของ #337 แล้ว
+    # ความผิดคงเดิม คือถอด `isCurrent()` ออก
     "plosstalewins": ("plos",
         "      if (isCurrent()) {\n"
         "        setPlos(rows)\n"
@@ -207,7 +209,8 @@ MUTANTS = {
         "          if (formShown.current) {\n"
         "            waiting.current = { ...waiting.current, held: true }\n"
         "          } else {\n"
-        "            setNotice(waiting.current.said)\n"
+        "            const said = waiting.current.said\n"
+        "            setNotice(shown => (shown?.error ? shown : said))\n"
         "          }\n"
         "        }\n"
         "      }\n",
@@ -216,7 +219,8 @@ MUTANTS = {
         "        if (formShown.current) {\n"
         "          waiting.current = { ...waiting.current, held: true }\n"
         "        } else {\n"
-        "          setNotice(waiting.current.said)\n"
+        "          const said = waiting.current.said\n"
+        "          setNotice(shown => (shown?.error ? shown : said))\n"
         "        }\n"
         "      }\n"),
     # แผงที่มาของ PLO ที่ถูกกดแทนที่ไปแล้ว มาถึงทีหลังแล้วชนะ
