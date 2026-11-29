@@ -58,12 +58,21 @@ baseline คือรอบสะอาดของวันเดียวก�
 |---|---|---|---|
 | `s319escapewhilesaving` | `321a` *row 3* | `await expect(dialog(page, EDIT).getByLabel(CODE, { exact: true })).toHaveValue(SUBJECT)` หลัง Escape ตัวแรก — หน้าต่างปิดระหว่างการบันทึก ช่องหายไป | row 1 และ row 4 กด Escape ตอนที่การบันทึกของการเปิดนั้นไม่ค้าง จึงปิดเหมือนเดิม · row 2 และ row 5 ไม่กด Escape ระหว่างการบันทึก |
 | `s319nofocusback` | `321a` *row 1* · *row 2* | row 1 ที่ `'the focus is back where the dialog came from'` · row 2 ที่ `toBeFocused()` ของแถวเอง | row 3–5 ไม่อ่านโฟกัส |
+
+**เพิ่มก่อนกวาด 29 พ.ย. 2569:** `s321notmodal` — ไม่มีมัตแตนต์ใดเคยแก้ `aria-modal` ของ `FormDialog.js` ทั้งที่แถว 1 ของ
+`319a` `320a` `321a` อ่านมัน และใบ `319` `320` ให้แถวนั้น ⚙ (#88 — ครึ่งที่ไม่มีอะไรพิสูจน์) · รันกับสาม spec เพราะเป็นโค้ดร่วม
+แต่ละจอคือข้ออ้างว่าทางเข้าของมันไปถึง (#191) · `notmodal` ของ `204` และ `304` แก้คนละแฟ้ม
+
+| มัตแตนต์ | แถวที่ควรตาย | ตายที่ | แถวที่ควรรอด |
+|---|---|---|---|
+| `s321notmodal` | `319a` *row 1* · `320a` *row 1* · `321a` *row 1* | ทั้งสามที่ `toHaveAttribute('aria-modal', 'true')` ซึ่งเป็นข้อยืนยันแรกของแถว — `getByRole('dialog', { name })` ยังหาเจอ เพราะบทบาทและหัวยังอยู่ | row อื่นของทั้งสามแฟ้มไม่อ่าน `aria-modal` · **3 ล้ม** |
 """
 
 from harness import main
 
 FILES = {
     'subjects': 'frontend/src/pages/Subjects.js',
+    'dialog': 'frontend/src/components/FormDialog.js',
 }
 
 MUTANTS = {
@@ -98,6 +107,11 @@ MUTANTS = {
     's321saysover': ('subjects',
         '            setNotice(shown => (shown?.error ? shown : said))\n',
         '            setNotice(said)\n'),
+    # The dialog no longer says it is modal; its role and its title stay, so
+    # every row still finds it (#85) and only the attribute's own read can die.
+    's321notmodal': ('dialog',
+        '        aria-modal="true"\n',
+        '        aria-modal="false"\n'),
 }
 
 if __name__ == '__main__':
