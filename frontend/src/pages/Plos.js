@@ -171,13 +171,13 @@ export default function Plos() {
       // quoting a comment (#121) - which is why #246's paragraph is here too,
       // and not beside the branch it is about.
       //
-      // #246, 29 ตุลาคม 2569 - said now, or held until the list is drawn
-      // again. A form is drawn in place of the table, so a read that lands while
-      // one is open has drawn nothing this sentence is about; the owner's answer
-      // of that day is that the person reads it when the form closes, with the
-      // list under it. `held` is what stops the `finally` below throwing it
-      // away, and the effect beside `formShown` is what says it and what clears
-      // it.
+      // #341 (29 November 2569, answer ข): said when the read lands, the form
+      // dialog open or not. #246 held it until the form closed, and since the
+      // form became a dialog the banner is not drawn while it is open
+      // (`{!editing && <Notice/>}`), so the two held one claim and no mutant could
+      // show either holding it (#97). The hold came out and the banner's
+      // condition is the one place left: the person reads the sentence when the
+      // dialog goes, over the list it is about.
       //
       // #337 - the refusal wins, as #203's rule, which the owner gave to the
       // dialog screens of #319-#334 (#323, 29 November 2569): a refusal that
@@ -187,12 +187,8 @@ export default function Plos() {
       if (isCurrent()) {
         setPlos(rows)
         if (waiting.current && waiting.current.of === program) {
-          if (formShown.current) {
-            waiting.current = { ...waiting.current, held: true }
-          } else {
-            const said = waiting.current.said
-            setNotice(shown => (shown?.error ? shown : said))
-          }
+          const said = waiting.current.said
+          setNotice(shown => (shown?.error ? shown : said))
         }
       }
       // Whether it drew, for a handler that has a sentence to say - #203. It
@@ -217,12 +213,9 @@ export default function Plos() {
         // longer the one on the screen - #205. Inside `isCurrent()` on purpose:
         // a read the screen has already replaced must not throw away a sentence
         // handed over after it was sent.
-        //
-        // #246, 29 ตุลาคม 2569 - unless it is held for a form to close, the
-        // one case where a landed read has drawn nothing to put a sentence
-        // over. The effect beside `formShown` owns a held one from here on,
-        // including when the curriculum has moved and it is owed to nobody.
-        if (!waiting.current?.held) waiting.current = null
+        // #246 kept a held one here until #341 (29 November 2569) took the
+        // hold out.
+        waiting.current = null
       }
     }
   }, [program, report])
@@ -294,6 +287,8 @@ export default function Plos() {
   // behind a cover nobody can read through, so *a form is shown* still means
   // *the list the sentence is about is not in front of anybody* - the same
   // reason by another mechanism, as #319 dated it in `Departments.js`.
+  // #341 (29 November 2569): `load` no longer reads it - the hold it was the
+  // mirror for came out - and `refuse` below is its only reader.
   const formShown = useRef(false)
   useEffect(() => {
     formShown.current = Boolean(editing)
@@ -308,54 +303,11 @@ export default function Plos() {
     if (!error.expired) setRefused({ error: true, message: error.message })
   }
 
-  /**
-   * The held sentence, said when the list comes back - #246, the owner's answer
-   * of 29 ตุลาคม 2569 to what #238's rule ก left behind here.
-   *
-   * Rule ก binds a sentence to the read that draws what it is about, and the
-   * curriculum is the whole coordinate of a read on this screen (#185), so a
-   * form opening changes nothing about *which* read that is: the letter of the
-   * rule said *say it*, and #241's fourth arm measured it being said over a
-   * form on 28 ตุลาคม 2569. Nothing in the mechanism was wrong (#196 - what
-   * used to silence it was `load` being called afresh and clearing the sentence
-   * on the way, an inherited mechanism and not a decision), and the question of
-   * what the person should read was the owner's (`docs/06` §Out of Scope).
-   *
-   * The owner's answer is that the letter is not enough, and the measurement
-   * that made it a question rather than a preference is that the form is drawn
-   * **in place of** the list on all nine screens of this family: the read
-   * landed and drew nothing the sentence is about, so there is no list behind
-   * the form for it to be true of. It waits for one.
-   *
-   * A held sentence whose curriculum is no longer the one on the screen is owed
-   * to nobody and goes without being said - the same half of the key rule
-   * `load` applies above (#205). That clause is **structurally unreachable**
-   * here on 29 ตุลาคม 2569, and is written for the day it is not: the
-   * curriculum filter is drawn in the branch the form replaces, so nothing can
-   * move `program` while the form is open and no row can build the situation. A
-   * filter drawn outside that branch would move it, and that is the condition
-   * that re-dates this.
-   * Re-dated by #323 (29 November 2569), as #319 re-dated `Departments.js`':
-   * the filter is drawn now, under the form dialog's cover, which takes the
-   * pointer and keeps the focus inside the box - still unreachable, by the
-   * cover rather than by the branch. The clearing here is the whole of it, the
-   * `finally` in `load` having stopped clearing a held one: a sentence nothing
-   * clears is not a sentence that is lost, it is one the next read says over a
-   * list it is not about (#205, #137).
-   */
-  useEffect(() => {
-    if (editing) return
-    const held = waiting.current
-    if (!held?.held) return
-    // #337 - the refusal wins here too, for the same reason as in `load`.
-    // Untested, 29 November 2569 (#339): as on `Subjects.js`, no row comes
-    // this way - a refusal and a held sentence would both have to land inside
-    // one opening of the form. Not shown unreachable, so the clause stays.
-    if (held.of === program) {
-      setNotice(shown => (shown?.error ? shown : held.said))
-    }
-    waiting.current = null
-  }, [editing, program])
+  // #341 (29 November 2569): the effect that said a held sentence when the
+  // form closed is gone with the hold (#246's, from 29 ตุลาคม 2569). Nothing
+  // is held now, so there is nothing to say late and nothing a late say
+  // could put over a list it is not about: `load`'s `finally` clears the
+  // sentence the read it landed with has just said.
 
   // The curricula in reach, fetched once: what this account covers is a
   // property of the grant and does not change with what is being looked at.

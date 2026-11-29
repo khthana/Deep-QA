@@ -202,26 +202,19 @@ MUTANTS = {
     # (#203 - การเล็งใหม่ที่ซื่อสัตย์คือการรักษาความผิดไว้ ไม่ใช่การหาบรรทัดให้เจอ)
     # #323 (29 พ.ย. 2569) เล็งใหม่ทั้งสองครึ่ง เพราะประโยคพูดผ่าน updater ของ #337 แล้ว
     # ความผิดคงเดิม คือถอด `isCurrent()` ออก
+    # #341 (29 พ.ย. 2569) เล็งใหม่: กิ่ง `held` ของ #246 ออกไปแล้ว บล็อกพูดทันที ความผิดคงเดิม คือไม่ถาม `isCurrent()`
     "plosstalewins": ("plos",
         "      if (isCurrent()) {\n"
         "        setPlos(rows)\n"
         "        if (waiting.current && waiting.current.of === program) {\n"
-        "          if (formShown.current) {\n"
-        "            waiting.current = { ...waiting.current, held: true }\n"
-        "          } else {\n"
-        "            const said = waiting.current.said\n"
-        "            setNotice(shown => (shown?.error ? shown : said))\n"
-        "          }\n"
+        "          const said = waiting.current.said\n"
+        "          setNotice(shown => (shown?.error ? shown : said))\n"
         "        }\n"
         "      }\n",
         "      setPlos(rows)\n"
         "      if (waiting.current && waiting.current.of === program) {\n"
-        "        if (formShown.current) {\n"
-        "          waiting.current = { ...waiting.current, held: true }\n"
-        "        } else {\n"
-        "          const said = waiting.current.said\n"
-        "          setNotice(shown => (shown?.error ? shown : said))\n"
-        "        }\n"
+        "        const said = waiting.current.said\n"
+        "        setNotice(shown => (shown?.error ? shown : said))\n"
         "      }\n"),
     # แผงที่มาของ PLO ที่ถูกกดแทนที่ไปแล้ว มาถึงทีหลังแล้วชนะ
     "intakedrillstalewins": ("intake",

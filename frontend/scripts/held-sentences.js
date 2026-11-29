@@ -35,6 +35,25 @@
  *    - **said later** — a `setNotice(<local>.said)` inside a function that also
  *      clears the ref, which is the effect that says it when the form closes.
  *
+ * **Or the file covers it** - #341, the owner's answer of 29 November 2569
+ * (ข). Once a screen's form became a `FormDialog` over the list (#319-#334),
+ * its banner was drawn only while the dialog is shut, `{!editing && <Notice/>}`,
+ * and that condition and the deferral held one claim with no mutant able to
+ * show either holding it (#97). The deferral came out of those screens, and a
+ * say there is **covered** when the file draws a `FormDialog` under some flag
+ * (`{<flag> && <FormDialog>}`) and **every** `<Notice>` it draws sits under
+ * `{!<flag> && ...}` with that same flag. Asked by the mechanism again: the
+ * flag's name is read out of the dialog's own condition, not known in advance.
+ * A gated banner with no dialog is not a cover - the form may still be drawn in
+ * place of the list there - and one banner left ungated is enough to make the
+ * file bare. Every banner has to sit under the **one** flag: two dialogs each
+ * hiding a banner of its own is read as no cover.
+ *
+ * And a covered say that still **holds** is a problem, not a held one: the
+ * deferral and the banner's condition would hold one claim again, which is
+ * what #341 was opened over. This is asked before *held*, so the answer binds
+ * every dialog screen and not only the two it was measured on.
+ *
  * A say with any part missing is green only behind a **marker**, in a comment
  * anywhere in the same file:
  *
@@ -102,6 +121,26 @@
  *   in `src/` does either on that date. And the script accepts both shapes;
  *   it does not ask that a screen say through the updater, so a dialog screen
  *   copied from a pre-#337 file would stay green here.
+ *
+ * - **what the cover covers.** It reads that every banner sits behind the
+ *   negation of the flag the dialog is drawn under, not that the flag is the
+ *   only way the form is shown, nor that the dialog actually covers the banner
+ *   on the screen - a `FormDialog` that stopped drawing its cover would leave
+ *   this green. Nor does it ask how the banner is drawn when it is not a
+ *   `<Notice>` element (#341). The flag is matched by **name**, not by
+ *   binding, so two components in one file, or a shadowed `editing`, could
+ *   pair a banner with the wrong dialog; and a banner drawn some other way
+ *   beside a gated `<Notice>` is not seen. It fails safe the other way on
+ *   `{!editing && ready && <Notice/>}`, a `<Notice>` wrapped in an element
+ *   under the condition, and a `FormDialog` mounted with `open={editing}`
+ *   rather than inside `&&` - each reads as not covered. None of these is
+ *   written in `src/` on 29 November 2569.
+ *
+ *   Dated readings of the class (29 November 2569): `held 6 · covered 2` on
+ *   the day it landed, four of the six held being dialog screens that still
+ *   held, which this class did not see until a covered file that holds was
+ *   made a problem; then `problems 4` at exactly those four; then
+ *   `held 2 · covered 6 · marked 2 · problems 0` once the hold came out.
  *
  * Run: `npm run census` in `frontend/`. Its own fixtures: `npm run census:test`.
  * Its own fixtures are written from the rule, so they are silent about the two
@@ -353,6 +392,46 @@ function markerIn(comments, code) {
   return null
 }
 
+/** A JSX element's name, where it is written as a plain identifier. */
+const elementName = node =>
+  node && node.type === 'JSXElement' && node.openingElement.name.type === 'JSXIdentifier'
+    ? node.openingElement.name.name
+    : null
+
+/** The form dialog, and the banner it hides - #341. */
+const DIALOG = 'FormDialog'
+const BANNER = 'Notice'
+
+/**
+ * Does the file draw its form as a dialog and its banner only while that dialog
+ * is shut? The flag is read out of `{<flag> && <FormDialog>}`, and every
+ * `<Notice>` in the file has to be the right of `{!<flag> && ...}` with that
+ * flag - #341. `null` where it does not.
+ */
+function coverIn(ast) {
+  const dialogs = new Map()
+  const gated = new Map()
+  const banners = []
+  walk(ast, node => {
+    if (elementName(node) === BANNER) banners.push(node)
+    if (node.type !== 'LogicalExpression' || node.operator !== '&&') return
+    const flag = nameOf(node.left)
+    if (flag && elementName(node.right) === DIALOG && !dialogs.has(flag)) {
+      dialogs.set(flag, node.loc.start.line)
+    }
+    const negated =
+      node.left.type === 'UnaryExpression' && node.left.operator === '!' && nameOf(node.left.argument)
+    if (negated && elementName(node.right) === BANNER) gated.set(node.right.start, negated)
+  })
+  if (banners.length === 0) return null
+  const flags = banners.map(banner => gated.get(banner.start))
+  if (flags.some(flag => !flag || !dialogs.has(flag))) return null
+  // One flag for every banner: two dialogs under two flags each hiding a
+  // banner of its own is not one cover, and is read as none (#341's review).
+  if (flags.some(flag => flag !== flags[0])) return null
+  return { flag: flags[0], dialog: dialogs.get(flags[0]), banner: banners[0].loc.start.line }
+}
+
 /** Every say this script could not read the sentence's holder out of. */
 function unreadableSaysIn(ast) {
   const found = []
@@ -381,7 +460,7 @@ function examine(code) {
   const says = saysIn(ast)
   const unreadable = unreadableSaysIn(ast)
   if (says.length === 0 && unreadable.length === 0) {
-    return { says: [], unreadable: [], marker: null }
+    return { says: [], unreadable: [], marker: null, cover: null }
   }
   return {
     says: says.map(say => ({
@@ -392,11 +471,22 @@ function examine(code) {
     })),
     unreadable,
     marker: markerIn(ast.comments || [], code),
+    cover: coverIn(ast),
   }
 }
 
 /** What one say is, given what else the file holds. */
 function classify(say, found) {
+  // A screen that covers the banner and still holds: the two hold one claim and
+  // no mutant can show either holding it (#97), which is #341's whole finding.
+  // Asked before `held`, or every dialog screen that kept its hold would be
+  // green as held and #341's answer would bind nobody.
+  if (found.cover && say.guard) {
+    return { kind: 'held-under-cover', flag: found.cover.flag, at: say.guard.line }
+  }
+  if (found.cover) {
+    return { kind: 'covered', flag: found.cover.flag, dialog: found.cover.dialog, banner: found.cover.banner }
+  }
   if (say.guard && say.kept && say.later) {
     return {
       kind: 'held',
@@ -425,6 +515,7 @@ function main() {
   const sources = everything.filter(file => path.extname(file) === PARSED)
 
   const held = []
+  const covered = []
   const marked = []
   const unclassified = []
   const problems = []
@@ -466,6 +557,33 @@ function main() {
             verdict.later +
             ')'
         )
+      } else if (verdict.kind === 'covered') {
+        covered.push(
+          at +
+            ' (' +
+            say.ref +
+            ', said at once: the banner at :' +
+            verdict.banner +
+            ' is drawn only while the dialog under `' +
+            verdict.flag +
+            '` at :' +
+            verdict.dialog +
+            ' is shut)'
+        )
+      } else if (verdict.kind === 'held-under-cover') {
+        problems.push({
+          where,
+          line: verdict.at,
+          why:
+            'holds a sentence behind a form dialog that already hides the banner ' +
+            '(`{!' +
+            verdict.flag +
+            ' && <Notice/>}`): the hold and the condition on the banner hold one claim ' +
+            'and no mutant can show either holding it (#97). The owner answered ' +
+            'that on 29 November 2569 (#341, ข): take the hold out - say it when ' +
+            'the read lands, clear the ref in the `finally`, and drop the effect ' +
+            'that says it when the form closes',
+        })
       } else if (verdict.kind === 'marked' && verdict.marker.ok) {
         marked.push(at + ' — ' + verdict.marker.reason)
       } else if (verdict.kind === 'marked') {
@@ -491,7 +609,9 @@ function main() {
             '.current, held: true }` behind a ref that says a form is drawn, ' +
             'kept by the `finally` and said by an effect when the form closes — ' +
             'or write `// held-sentence: <why this screen needs no deferral> ' +
-            '(#NNN)` in this file',
+            '(#NNN)` in this file. A screen whose form is a `FormDialog` needs ' +
+            'neither: draw every `<Notice>` under `{!<flag> && ...}` with the ' +
+            "flag the dialog is drawn under, and say it at once (#341)",
         })
       }
     }
@@ -521,6 +641,8 @@ function main() {
   console.log(
     'sentences handed to a read: held ' +
       held.length +
+      ' · covered ' +
+      covered.length +
       ' · marked ' +
       marked.length +
       ' · unclassified ' +
@@ -529,6 +651,7 @@ function main() {
       problems.length
   )
   if (process.argv.includes('--held')) for (const entry of held) console.log('  ' + entry)
+  if (process.argv.includes('--covered')) for (const entry of covered) console.log('  ' + entry)
   if (process.argv.includes('--marked')) for (const entry of marked) console.log('  ' + entry)
   for (const entry of unclassified) console.log('  ' + entry)
   for (const problem of problems)

@@ -227,15 +227,12 @@ MOVED_ANYWAY = (
 # #246, 29 ต.ค. 2569 - เล็งใหม่ เพราะคำตอบของเจ้าของงานวันนั้นแยกบล็อกของประโยค
 # เป็นสองกิ่ง ความผิดคงเดิมทั้งก้อน คือวาดแล้วไม่พูดอะไรเลย (#203)
 # #324, 29 พ.ย. 2569 - เล็งใหม่ที่เดิม เพราะบรรทัดพูดเป็น updater ของ #337 แล้ว ความผิดคงเดิม
+# #341, 29 พ.ย. 2569 - เล็งใหม่ที่เดิมอีกครั้ง: กิ่ง `held` ของ #246 ออกไปแล้ว ความผิดคงเดิม
 DREW_READS = (
     "        setData(answer)\n"
     "        if (waiting.current && waiting.current.of === key) {\n"
-    "          if (formShown.current) {\n"
-    "            waiting.current = { ...waiting.current, held: true }\n"
-    "          } else {\n"
-    "            const said = waiting.current.said\n"
-    "            setNotice(shown => (shown?.error ? shown : said))\n"
-    "          }\n"
+    "          const said = waiting.current.said\n"
+    "          setNotice(shown => (shown?.error ? shown : said))\n"
     "        }\n"
 )
 DREW_UNSAID = "        setData(answer)\n"

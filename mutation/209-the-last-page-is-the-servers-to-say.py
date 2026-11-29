@@ -117,9 +117,11 @@ MUTANTS = {
     # #246, 29 ต.ค. 2569 - เล็งใหม่ เพราะคำตอบของเจ้าของงานวันนั้นเพิ่มข้อที่สองเข้าไป
     # ในบรรทัดนี้ ความผิดคงเดิมคือ **ล้างทั้งที่การอ่านส่งหน้าต่อ** จึงเก็บครึ่งของ `held`
     # ไว้และถอดเฉพาะ `!handedOn` ออก การถอดทั้งบรรทัดจะเป็นมัตแตนต์คนละตัว (#203)
+    # #341, 29 พ.ย. 2569 - เล็งใหม่อีกครั้ง: ครึ่งของ `held` ออกไปกับการพัก ความผิดคงเดิม
+    # คือล้างทั้งที่การอ่านส่งหน้าต่อ จึงถอด `!handedOn` ทั้งเงื่อนไข
     'clearedonthehandon': ('departments',
-        '        if (!handedOn && !waiting.current?.held) waiting.current = null\n',
-        '        if (!waiting.current?.held) waiting.current = null\n'),
+        '        if (!handedOn) waiting.current = null\n',
+        '        waiting.current = null\n'),
 }
 
 main(FILES, MUTANTS)

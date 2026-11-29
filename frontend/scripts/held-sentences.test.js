@@ -277,3 +277,61 @@ test('an updater that says nothing handed to a read is outside the population', 
     }
   `)
 })
+
+/**
+ * #341 (29 November 2569, answer ข): a screen whose form is a `FormDialog` and
+ * whose banner is drawn only while that dialog is shut says the sentence when
+ * the read lands, because nobody can read it until the dialog goes. One
+ * mechanism and not two: the hold came out where the banner's condition holds
+ * the claim (#97).
+ */
+const dialogScreen = (banner, dialog = '{editing && (<FormDialog title="x"><Form /></FormDialog>)}') =>
+  screen(BARE).replace(
+    'return editing ? <Form /> : <Table rows={data.rows} />',
+    `return (<div>${banner}${dialog}<Table rows={data.rows} /></div>)`,
+  )
+
+test('a dialog screen whose banner is drawn only while the dialog is shut is covered (#341)', () => {
+  const verdict = one(dialogScreen('{!editing && <Notice notice={notice} />}'))
+  assert.equal(verdict.kind, 'covered')
+  assert.equal(verdict.flag, 'editing')
+})
+
+test('a dialog screen whose banner is drawn whatever the dialog is doing is bare (#341)', () => {
+  assert.equal(one(dialogScreen('<Notice notice={notice} />')).kind, 'bare')
+})
+
+test("a banner drawn behind another flag than the dialog's is bare (#341)", () => {
+  assert.equal(one(dialogScreen('{!busy && <Notice notice={notice} />}')).kind, 'bare')
+})
+
+test('one banner left ungated makes the screen bare, however many are gated (#341)', () => {
+  const verdict = one(
+    dialogScreen('{!editing && <Notice notice={notice} />}<Notice notice={other} />'),
+  )
+  assert.equal(verdict.kind, 'bare')
+})
+
+test('a gated banner with no form dialog is not a cover - the form may replace the list (#341)', () => {
+  assert.equal(one(dialogScreen('{!editing && <Notice notice={notice} />}', '')).kind, 'bare')
+})
+
+test('a dialog screen that still holds behind its cover is told to stop holding (#341)', () => {
+  const code = screen(HELD, KEEPS)
+    .replace('    return editing', LATER + '\n    return editing')
+    .replace(
+      'return editing ? <Form /> : <Table rows={data.rows} />',
+      'return (<div>{!editing && <Notice notice={notice} />}{editing && (<FormDialog title="x"><Form /></FormDialog>)}<Table rows={data.rows} /></div>)',
+    )
+  assert.equal(one(code).kind, 'held-under-cover')
+})
+
+test('two banners under two different dialog flags are not one cover (#341)', () => {
+  const verdict = one(
+    dialogScreen(
+      '{!editing && <Notice notice={notice} />}{!adding && <Notice notice={other} />}',
+      '{editing && (<FormDialog title="x"><Form /></FormDialog>)}{adding && (<FormDialog title="y"><Form /></FormDialog>)}',
+    ),
+  )
+  assert.equal(verdict.kind, 'bare')
+})

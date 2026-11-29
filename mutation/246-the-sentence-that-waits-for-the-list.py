@@ -68,6 +68,20 @@
 | ชื่อ | spec | ผล | ตายที่ |
 |---|---|---|---|
 | `dropsitwhentheformopens` | `246a` | 1 ล้ม 1 ผ่าน | `246a` *a removal says nothing over a form that replaced the list, and says it* บรรทัด 185 |
+## #341 — การพักออกไป เงื่อนไขของแบนเนอร์ถือข้ออ้างที่เดียว (29 พ.ย. 2569)
+
+#323 ทำให้ฟอร์มเป็นหน้าต่างลอย และ `{!editing && <Notice/>}` ไม่วาดแบนเนอร์ขณะหน้าต่างเปิด ·
+กวาดของวันนั้น `saysitovertheform` **รอด** เพราะเงื่อนไขนั้นถือข้ออ้างแรกของ `246a` แถวที่สองไว้
+อีกที่ (#97) · คำตอบ ข ของ [#341](https://github.com/khthana/Deep-QA/issues/341) เอาการพักออก ·
+คำตอบเขียนว่าถอนสามตัว แต่ถอนสองตัว เพราะตัวที่สามยังเป็นความผิดที่ทำได้ (ตารางข้างล่าง) และกวาดแล้วยังฆ่า
+
+| ชื่อ | ตอนนี้ | แถวที่มันฆ่า |
+|---|---|---|
+| `saysitovertheform` | **ถอนเป็นบันทึก** — สิ่งที่มันถอด (กิ่ง `held`) ไม่อยู่ในโค้ดแล้ว และ `load` พูดทันทีเป็นพฤติกรรมของโค้ดเอง | — |
+| `clearsaheldsentence` | **ถอนเป็นบันทึก** — `finally` ล้างทุกครั้งแล้ว ซึ่งคือสิ่งที่มันเคยทำ | — |
+| `dropsitwhentheformopens` | **คงไว้ ความหมายเดิม** — ทาง ข ของคำถาม #246 คือทิ้งประโยคที่ค้างตอนเปิดฟอร์ม ยังเป็นความผิดที่ทำได้ เพราะประโยคยังอยู่ใน `waiting.current` ระหว่างที่การอ่านค้าง | `246a` แถวที่สอง ที่ `toHaveText` หลัง `ยกเลิก` |
+| `saysitoverthedialog` | **ใหม่** — ถอด `!editing &&` ออกจากแบนเนอร์ ประโยคจึงขึ้นข้างหลังหน้าต่างขณะเปิด · เป็นมัตแตนต์ตัวเดียวที่ถือข้ออ้างแรกของแถวที่สองตอนนี้ | ทำนาย: `246a` แถวที่สอง ที่ `neverSaid` |
+
 """
 from harness import main
 
@@ -116,6 +130,14 @@ MUTANTS = {
     # ครึ่งใน: `finally` ล้างทุกครั้งอย่างเดิม จึงไม่มีอะไรเหลือให้พูดตอนฟอร์มปิด
     'clearsaheldsentence': ('plos', KEEPS_A_HELD_ONE,
         '        waiting.current = null\n'),
+    # #341 (29 พ.ย. 2569): กลไกเดียวที่เหลือ - แบนเนอร์วาดตลอด จึงขึ้นข้างหลังหน้าต่างลอยขณะเปิด
+    'saysitoverthedialog': ('plos',
+        '      {!editing && <Notice notice={notice} />}\n',
+        '      <Notice notice={notice} />\n'),
 }
+
+# Kept as a record: #341 (29 พ.ย. 2569) took the hold these two broke out of
+# `Plos.js` - the banner's condition is the one place that holds the claim now.
+SUPERSEDED = {"saysitovertheform", "clearsaheldsentence"}
 
 main(FILES, MUTANTS)

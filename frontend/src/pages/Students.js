@@ -203,15 +203,19 @@ export default function Students() {
       // is read out of the ref before the updater, because the `finally`
       // below clears the ref before React runs it. Above the block and not in
       // it, because `203:studentsdrewunsaid` quotes the block whole (#121).
+      //
+      // #341 (29 November 2569, answer ข): said when the read lands, the form
+      // dialog open or not. #246 held it until the form closed, and since the
+      // form became a dialog the banner is not drawn while it is open
+      // (`{!adding && <Notice/>}`), so the two held one claim and no mutant could
+      // show either holding it (#97). The hold came out and the banner's
+      // condition is the one place left: the person reads the sentence when the
+      // dialog goes, over the list it is about.
       if (isCurrent()) {
         setData(answer)
         if (waiting.current && waiting.current.of === key) {
-          if (formShown.current) {
-            waiting.current = { ...waiting.current, held: true }
-          } else {
-            const said = waiting.current.said
-            setNotice(shown => (shown?.error ? shown : said))
-          }
+          const said = waiting.current.said
+          setNotice(shown => (shown?.error ? shown : said))
         }
       }
       // Whether it drew, for a handler that has a sentence to say - #203. It
@@ -229,10 +233,9 @@ export default function Students() {
         // longer on the screen. A read that was superseded takes nothing
         // away: the sentence it would have thrown out belongs to the read
         // that replaced it - #205.
-        // #246, 29 ตุลาคม 2569 - unless it is held for a form to close,
-        // the one case where a landed read has drawn nothing to put a sentence
-        // over. The effect beside `formShown` owns a held one from here on.
-        if (!waiting.current?.held) waiting.current = null
+        // #246 kept a held one here until #341 (29 November 2569) took the
+        // hold out.
+        waiting.current = null
       }
     }
   }, [page, program, q, report])
@@ -325,6 +328,8 @@ export default function Students() {
   // behind a cover nobody can read through, so *a form is shown* still means
   // *the list the sentence is about is not in front of anybody* - the same
   // reason by another mechanism, as #319 dated it in `Departments.js`.
+  // #341 (29 November 2569): `load` no longer reads it - the hold it was the
+  // mirror for came out - and `refuse` below is its only reader.
   const formShown = useRef(false)
   useEffect(() => {
     formShown.current = Boolean(adding)
@@ -339,39 +344,11 @@ export default function Students() {
     if (!error.expired) setRefused({ error: true, message: error.message })
   }
 
-  /**
-   * The held sentence, said when the list comes back - #246.
-   *
-   * A held sentence whose read is no longer the one the screen is on is owed to
-   * nobody and goes without being said, which is the same half of the key rule
-   * `load` applies above (#205). That clause is **structurally unreachable**
-   * here on 29 ตุลาคม 2569 and is written for the day it is not: the pager
-   * and the filters are drawn in the branch the form replaces, so nothing can
-   * move the key while a form is open. A control drawn outside that branch
-   * would move it, and that is the condition that re-dates this.
-   * Re-dated by #324 (29 November 2569), as #319 re-dated `Departments.js`':
-   * the pager and the filters are drawn now, under the form dialog's cover,
-   * which takes the pointer and keeps the focus inside the box - still
-   * unreachable, by the cover rather than by the branch.
-   *
-   * The clearing here is the whole of it, the `finally` in `load` having stopped
-   * clearing a held one: a sentence nothing clears is not a sentence that is
-   * lost, it is one the next read says over a list it is not about (#205, #137).
-   */
-  useEffect(() => {
-    if (adding) return
-    const held = waiting.current
-    if (!held?.held) return
-    // #337 - the refusal wins here too, for the same reason as in `load`.
-    // Untested, 29 November 2569 (#339): as on `Subjects.js`, no row comes
-    // this way - a refusal and a held sentence would both have to land inside
-    // one opening of the form, and whether an import can be the other half
-    // was not measured. Not shown unreachable, so the clause stays.
-    if (held.of === readOf(page, program, q)) {
-      setNotice(shown => (shown?.error ? shown : held.said))
-    }
-    waiting.current = null
-  }, [adding, page, program, q])
+  // #341 (29 November 2569): the effect that said a held sentence when the
+  // form closed is gone with the hold (#246's, from 29 ตุลาคม 2569). Nothing
+  // is held now, so there is nothing to say late and nothing a late say
+  // could put over a list it is not about: `load`'s `finally` clears the
+  // sentence the read it landed with has just said.
 
   /**
    * The page the pager is on now, for a handler that has to know whether the

@@ -75,12 +75,8 @@ USERS_SAYS_ITS_OWN = (
 # #323 (29 พ.ย. 2569) เล็งใหม่อย่างของ Users ใน #337 - ประโยคพูดผ่าน updater ความผิดของสองตัวคงเดิม
 PLOS_SAYS_ITS_OWN = (
     '        if (waiting.current && waiting.current.of === program) {\n'
-    '          if (formShown.current) {\n'
-    '            waiting.current = { ...waiting.current, held: true }\n'
-    '          } else {\n'
-    '            const said = waiting.current.said\n'
-    '            setNotice(shown => (shown?.error ? shown : said))\n'
-    '          }\n'
+    '          const said = waiting.current.said\n'
+    '          setNotice(shown => (shown?.error ? shown : said))\n'
     '        }\n'
 )
 
@@ -97,14 +93,12 @@ MUTANTS = {
         '          }\n'
         '        }\n'),
     'usersneversays': ('users', USERS_SAYS_ITS_OWN, ''),
+    # #341 (29 พ.ย. 2569) เล็งใหม่ทั้ง `PLOS_SAYS_ITS_OWN` และตัวนี้: กิ่ง `held` ของ #246 ออกจาก `Plos.js`
+    # แล้ว ความผิดคงเดิม - ตัวนี้ไม่ถามกุญแจ `plosneversays` ไม่พูดเลย · ของ `Users.js` ไม่เปลี่ยน
     'plossaysanyread': ('plos', PLOS_SAYS_ITS_OWN,
         '        if (waiting.current) {\n'
-        '          if (formShown.current) {\n'
-        '            waiting.current = { ...waiting.current, held: true }\n'
-        '          } else {\n'
-        '            const said = waiting.current.said\n'
-        '            setNotice(shown => (shown?.error ? shown : said))\n'
-        '          }\n'
+        '          const said = waiting.current.said\n'
+        '          setNotice(shown => (shown?.error ? shown : said))\n'
         '        }\n'),
     'plosneversays': ('plos', PLOS_SAYS_ITS_OWN, ''),
 }

@@ -115,9 +115,10 @@ MUTANTS = {
         '      setSavingOf(of => (of === sent ? null : of))\n',
         '      void setSavingOf\n'),
     # #337's mistake: the save's sentence written over a refusal nobody read.
+    # #341 (29 พ.ย. 2569) เล็งใหม่: `else` ของการพักออกไป บรรทัดเยื้องน้อยลงหนึ่งขั้น ความผิดคงเดิม
     's321saysover': ('subjects',
-        '            setNotice(shown => (shown?.error ? shown : said))\n',
-        '            setNotice(said)\n'),
+        '          setNotice(shown => (shown?.error ? shown : said))\n',
+        '          setNotice(said)\n'),
     # The dialog no longer says it is modal; its role and its title stay, so
     # every row still finds it (#85) and only the attribute's own read can die.
     's321notmodal': ('dialog',
