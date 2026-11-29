@@ -42,6 +42,9 @@
 | `s319escapewhilesaving` | `319a` `320a` `14c` | 2 ล้ม 8 ผ่าน | `319a` row 3 บรรทัด 115 · `320a` row 3 บรรทัด 104 — `toHaveValue` หลัง Escape · สองจอ สองข้ออ้างเรื่องการไปถึง (#191) |
 | `s319nofocusback` | `319a` `320a` `14c` | 4 ล้ม 6 ผ่าน | row 1 และ row 2 ของทั้ง `319a` และ `320a` ที่ `toBeFocused()` ของแถวเอง |
 | `s319refusalonpage` | `319a` `14c` | 3 ล้ม 4 ผ่าน | `319a` row 4 บรรทัด 138 · row 3 บรรทัด 120 · `14c` แถว *a refusal does not outlive…* บรรทัด 56 — ตรงคำทำนายที่บอกว่า `14c` ตายด้วย |
+
+`s319escapewhilesaving` และ `s319nofocusback` กวาดกับ `321a` อีกครั้ง 29 พ.ย. 2569 (#321) — คำทำนายและผลอยู่ในแฟ้ม `321` ·
+`aria-modal` ของ `FormDialog.js` ไม่มีมัตแตนต์ในแฟ้มนี้ ตัวของมันคือ `321:s321notmodal`
 """
 
 from harness import main
