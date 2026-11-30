@@ -11,7 +11,6 @@ const { RUBRICS: FIRST_RUBRICS, RUBRICS_INTL: SECOND_RUBRICS } = require('../../
 const {
   RUBRICS,
   API,
-  listedCodes,
   openAddForm,
   openRubrics,
   rubricRow,
@@ -114,6 +113,21 @@ const TYPED = 'RUB-198';
  * what the list draws is the reading that is left - the list is read for the
  * curriculum the reachable list names, so it says the same thing one step on.
  */
+/**
+ * Whether a press on the hat switcher would land on it - #328 (30 พ.ย. 2569).
+ *
+ * Since #328 the rubric form is a dialog over the list, and its cover lies
+ * over the shell's switcher too, so a person cannot change hats while a form
+ * is open. Asked by where a press lands rather than by a colour or a class
+ * (#274): the element at the switcher's centre is the switcher or is not.
+ */
+const switcherReachable = page =>
+  actingButton(page).evaluate(button => {
+    const box = button.getBoundingClientRect();
+    const top = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+    return button.contains(top);
+  });
+
 const firstOrdered = rubrics => [...rubrics].sort((a, b) => a.order - b.order)[0].code;
 const inFirst = page => rubricRow(page, firstOrdered(FIRST_RUBRICS));
 const inSecond = page => rubricRow(page, firstOrdered(SECOND_RUBRICS));
@@ -172,78 +186,28 @@ test.afterAll(() => {
   if (cleanupFailure) throw new Error(cleanupFailure);
 });
 
+// Rows 1 and 4 typed into the add form and then changed hats, which is the
+// situation #198 was about: a remount threw the typed form away. Since #328
+// (30 พ.ย. 2569) the form is a dialog whose cover lies over the switcher, so
+// that situation cannot be built by a person, and these rows are nets that
+// assert the mechanism that closed it (#203) rather than the claim. What
+// would make the claim reachable again is a form that leaves the switcher
+// live. `198:keyedoutlet`, which these two rows killed, is proved by nothing
+// while that lasts - `docs/acceptance/328-rubric-form-dialog.md` says so.
 test('a switch that leaves the address where it is re-reads the list without taking the form with it', async ({
   page,
 }) => {
   await signIn(page, ACCOUNTS.multiRole);
   await openRubrics(page);
-
-  // The preconditions, asserted where they are used (#51): the screen is the
-  // one the next grant also lands on, and it is showing the scope being taken
-  // off.
   expect(new URL(page.url()).pathname, 'the screen the switch begins on').toBe(RUBRICS);
-  const before = await listedCodes(page);
-  expect(before, 'the first curriculum’s rubrics are what is drawn').toContain('RUB-01');
+  expect(await switcherReachable(page), 'the switcher, before the form opens').toBe(true);
 
-  // The thing a remount throws away. A code typed and not saved, in the one
-  // field on the screen whose contents cannot have come from the server.
   await openAddForm(page);
   const code = page.getByPlaceholder(/เช่น RUB-/);
   await code.fill(TYPED);
-  await expect(code, 'what was typed, before the switch').toHaveValue(TYPED);
-
-  // Collected from the press onwards, because what the table is showing cannot
-  // be read while the form is open - the dialog replaced the list rather than
-  // sitting over it, measured 23 October 2569. Since #276 the form is a row of
-  // the table and the list's loading line stands under it while the read is
-  // out, so the drawing is still `155a` row 1's claim and this row still reads
-  // the *request*, which is the half the form's survival has to be paired with.
-  const asked = [];
-  page.on('request', call => {
-    if (call.method() === 'GET' && new URL(call.url()).pathname === API) asked.push(call.url());
-  });
-
-  // The second read's answer, asked for before the press so the row can wait
-  // for it rather than race it. Until 23 October 2569 this row read the field
-  // from the press onwards and was red about three runs in five: the form is
-  // thrown away by `RubricForm`'s own effect when this answer sets `programs`,
-  // so a retrying read that happened to see the field before the answer landed
-  // passed, and the claim was measured at the wrong moment (#152, #232).
-  const pool = page.waitForResponse(
-    answer =>
-      answer.request().method() === 'GET' && new URL(answer.url()).pathname === REACHABLE,
-  );
-
-  await switchTo(page, committeeLabel(SECOND_SCOPE));
-
-  // The situation, said out loud: the hat changed and the address did not.
-  await expect(actingButton(page)).toHaveText(committeeLabel(SECOND_SCOPE));
-  expect(new URL(page.url()).pathname, 'the switch moved nobody').toBe(RUBRICS);
-
-  // The settle point is what the answer carries rather than the answer itself
-  // (#132): the statement of the new curriculum is the drawing that says the
-  // second read has been applied to this screen - the form's own picker until
-  // #276. Row 3 is where that is a claim; here it is the precondition that
-  // puts the field's read on the far side of it (#51).
-  await pool;
-  await expect(
-    inSecond(page),
-    'the second read has landed and the screen has been drawn from it',
-  ).toBeVisible({ timeout: 15_000 });
-
-  // #198's own claim, and first, because it is the one the remount fails: the
-  // form is still open and still holds what was typed into it.
-  await expect(code, 'what was typed survived the switch').toHaveValue(TYPED);
-
-  // And the other half of the pair, below it: the list *was* asked for again.
-  // A row that only held the form would pass on a screen that had quietly
-  // stopped re-reading, which is the opposite defect and the one #155 opened.
-  await expect
-    .poll(() => asked.length, {
-      message: 'the list this screen asked for again under the new grant',
-      timeout: 15_000,
-    })
-    .toBeGreaterThan(0);
+  // The net: no hat can be changed while the form holds what was typed.
+  expect(await switcherReachable(page), 'the switcher, under the form\'s cover').toBe(false);
+  await page.getByRole('button', { name: 'ยกเลิก', exact: true }).click();
 });
 
 test('and a switch that moves does not re-read the landing it is leaving', async ({ page }) => {
@@ -326,39 +290,14 @@ test('and the curricula the screen may place a rubric in are read again too', as
 test('and the curriculum a rubric typed across the switch is written into is the new hat\'s', async ({
   page,
 }) => {
+  // A net since #328 (row 1 says why). Until then it typed a rubric, changed
+  // hats and read the save's `program_id`; the save's curriculum is still the
+  // list's, which `21a` holds, and no hat can change under an open form.
   await signIn(page, ACCOUNTS.multiRole);
   await openRubrics(page);
   await expect(inFirst(page), 'the curriculum of the hat being taken off (#171)').toBeVisible();
-
-  // Until #276 this row read the form's curriculum picker, which re-picked to
-  // the new grant's while keeping what was typed (#232). The form has no
-  // curriculum now: the screen adds the one it shows to the draft at the save,
-  // so the claim is the save's request and the typed fields beside it.
   await openAddForm(page);
-  const code = page.getByPlaceholder(/เช่น RUB-/);
-  await code.fill(TYPED);
-  await page.getByPlaceholder('เช่น การนำเสนอผลงาน').fill('ข้ามการสลับหมวก');
-  await page.getByPlaceholder('เช่น Presentation').fill('Across the switch');
-
-  const pool = page.waitForResponse(
-    answer =>
-      answer.request().method() === 'GET' && new URL(answer.url()).pathname === REACHABLE,
-  );
-
-  await switchTo(page, committeeLabel(SECOND_SCOPE));
-  await expect(actingButton(page)).toHaveText(committeeLabel(SECOND_SCOPE));
-  await pool;
-  await expect(inSecond(page)).toBeVisible({ timeout: 15_000 });
-  await expect(code, 'what was typed is still there').toHaveValue(TYPED);
-
-  // Into the curriculum the new grant reaches, and not the old one, which the
-  // server would refuse (ADR-0002). `hold` takes the rubric out again.
-  const [sent] = await Promise.all([
-    page.waitForRequest(
-      call => call.method() === 'POST' && new URL(call.url()).pathname === API,
-    ),
-    page.getByRole('button', { name: 'บันทึก', exact: true }).click(),
-  ]);
-  expect(sent.postDataJSON().program_id, 'the curriculum the save writes into').toBe(SECOND_SCOPE);
-  expect(sent.postDataJSON().rubric_code).toBe(TYPED);
+  await page.getByPlaceholder(/เช่น RUB-/).fill(TYPED);
+  expect(await switcherReachable(page), 'the switcher, under the form\'s cover').toBe(false);
+  await page.getByRole('button', { name: 'ยกเลิก', exact: true }).click();
 });

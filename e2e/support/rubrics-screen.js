@@ -36,6 +36,14 @@ const { openAt } = require('./navigation');
  * for `program-subjects-screen`'s reason: the `<label>` wraps the control, so
  * its accessible name is its label *and* every option's text. Until #276 the
  * option was *ทุกหลักสูตร*'s empty value, which the picker no longer offers.
+ *
+ * ## Since #328 the form is a dialog over the list
+ *
+ * The owner's answer of 27 พ.ย. 2569 (`docs/ui-consistency.md` rule 8) took
+ * the form out of the table and into `FormDialog` (30 พ.ย. 2569). `editRow`
+ * kept its name, so its callers did not move, and now finds the form inside
+ * the dialog; the row being changed stays drawn under the cover, so
+ * `rubricRow` finds it while the form is open.
  */
 
 const RUBRICS = '/main/rubrics';
@@ -82,15 +90,15 @@ const programFilter = page =>
   page.getByRole('combobox').filter({ has: page.locator('option[value="0501"]') });
 
 /**
- * The row the open form is - the add row or the edit row, whichever is drawn.
+ * The open form - the add form or the edit form, whichever is drawn.
  *
- * Found by its field rather than by a cell's text, because the code it holds is
- * a value and not text. At most one is open at a time.
+ * Until #328 a row of the table, found by its field; since then the form
+ * inside the dialog, found by the `id` both openings give it. At most one is
+ * open at a time.
  */
-const editRow = page =>
-  page.locator('table tbody tr').filter({ has: page.getByRole('textbox', { name: 'รหัส Rubric' }) });
+const editRow = page => page.getByRole('dialog').locator('form[id^="rubric-"]');
 
-/** Opens *เพิ่ม Rubric*, and waits for the add row. */
+/** Opens *เพิ่ม Rubric*, and waits for its form. */
 async function openAddForm(page) {
   await page.getByRole('button', { name: 'เพิ่ม Rubric', exact: true }).click();
   await expect(editRow(page)).toHaveCount(1);

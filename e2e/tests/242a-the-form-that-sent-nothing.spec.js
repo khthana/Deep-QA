@@ -107,10 +107,11 @@ const heading = (page, name) => page.getByRole('heading', { name, exact: true })
 
 /**
  * The open edit form and the open add form, by the screen's own way of drawing
- * them. Every screen here heads its form with a heading but one: since #276
- * (14 พ.ย. 2569) the Rubric forms are rows of the table, the delivered screen's
- * shape, and a row has no heading. Its entry says how to find them instead -
- * the same two locators as `139a`'s.
+ * them. Every screen here heads its form with a heading but one: from #276
+ * (14 พ.ย. 2569) the Rubric forms were rows of the table, which have no heading,
+ * and since #328 (30 พ.ย. 2569) they are a dialog whose title is the heading.
+ * Its entry still finds them by the form's `id` - the same two locators as
+ * `139a`'s.
  */
 const editForm = (page, screen) => (screen.editForm ? screen.editForm(page) : heading(page, screen.edit));
 const addForm = (page, screen) =>
@@ -189,7 +190,7 @@ const SCREENS = [
     refusalRow: true,
   },
   {
-    name: 'Rubric (RubricRow.js)',
+    name: 'Rubric (RubricForm.js)',
     file: 'Rubrics.js',
     account: ACCOUNTS.committee0501,
     open: (page) => openRubrics(page),
@@ -198,8 +199,8 @@ const SCREENS = [
     edit: 'แก้ไข Rubric',
     add: 'เพิ่ม Rubric',
     addHeading: 'เพิ่ม Rubric',
-    // The row forms of #276: the fields name their `<form>` by `form=` and sit
-    // in the row's cells rather than inside it, so ลำดับ is read by its name.
+    // The row forms of #276, in a dialog since #328 (30 พ.ย. 2569): told apart
+    // by the `<form>`'s `id`, which both openings still give it.
     editForm: (page) => page.locator('form[id^="rubric-"]:not(#rubric-new)'),
     addForm: (page) => page.locator('form#rubric-new'),
     fields: (page) => [

@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 import ConfirmDialog from '../components/ConfirmDialog'
+import FormDialog from '../components/FormDialog'
 import Notice from '../components/Notice'
 import PageHeader from '../components/PageHeader'
 import RowAction, { RowActions } from '../components/RowAction'
 import Pager from '../components/Pager'
-import RubricRow from '../components/rubrics/RubricRow'
+import RubricForm from '../components/rubrics/RubricForm'
 import { useScreenGeneration } from '../context/ScreenGeneration'
 import {
   createRubric,
@@ -47,7 +48,9 @@ const TITLE_ICON = FaBook
  *   delivered order - and the column that counted them is gone.
  * - **Adding and changing are rows of the table** (`RubricRow`), not a form
  *   drawn in place of the list. The criteria screen kept its form: the answer
- *   was *เฉพาะรายการ Rubric*.
+ *   was *เฉพาะรายการ Rubric*. **Until #328** (30 November 2569): the owner's
+ *   answer of 27 November 2569 (`docs/ui-consistency.md` rule 8) put the form
+ *   in a dialog over the list, as on every other screen (`RubricForm`).
  * - **A new rubric's ลำดับ starts at the last one plus one**, which the server
  *   answers as `next_order`, the last order being on another page as often as
  *   not.
@@ -124,16 +127,28 @@ export default function Rubrics() {
   const [loading, setLoading] = useState(true)
   const [notice, setNotice] = useState(null)
   /**
+   * The save's own refusal, drawn inside the form's dialog - #328, in #319's
+   * shape (`Departments.js` carries the reasons). Every other sentence that
+   * lands while the dialog is open goes to `notice`, which is not drawn until
+   * it closes. Cleared by the effect beside `formShown` when the dialog goes.
+   */
+  const [refused, setRefused] = useState(null)
+  /**
    * What the open row is about, and what has been typed into it - #276.
    *
    * `editing` is the subject: `null` with no row open, a rubric read back for
    * the row that changes it, or an object with no `id` for the row that adds
-   * one. `draft` is what the row's four fields hold. The row is drawn inside
-   * the list and so comes and goes with it - the loading line replaces every
+   * one. `draft` is what the row's four fields hold. Until #328 the row was
+   * drawn inside the list and so came and went with it - the loading line replaces every
    * row while a read is out, and paging takes a changed rubric's row off the
-   * screen - so what was typed is kept here, where neither can reach it, and
+   * screen - so what was typed was kept here, where neither could reach it, and
    * not in the row. Every way of opening or closing a row writes both together,
    * which is what `setEditing` below is for.
+   *
+   * #328 (30 November 2569): the form is a dialog over the list now, so the
+   * list's drawing no longer reaches it. `draft` stays here all the same -
+   * `addOrderOf` below writes into it when a list lands - and the dialog is
+   * mounted afresh with each opening, which is what clears it (#167).
    */
   const [editing, setSubject] = useState(null)
   const [draft, setDraft] = useState(null)
@@ -144,6 +159,12 @@ export default function Rubrics() {
    * `next_order` replaces the order and nothing else the person typed. A ref
    * and not state: `load` reads it when its answer lands, and nothing is drawn
    * from it.
+   *
+   * #328 (30 November 2569): with the form a dialog, the curriculum picker
+   * and the shell's switch of hats are both under its cover, so no person can
+   * move the list while an add is open and this is unreachable from the
+   * screen. Kept rather than taken out, the condition that would make it
+   * reachable again being a dialog that leaves the picker live.
    */
   const addOrderOf = useRef(null)
   const setEditing = subject => {
@@ -160,14 +181,17 @@ export default function Rubrics() {
   const [reading, setReading] = useState(false)
   const busy = writing || reading
   /**
-   * Which row's save is out - `'new'` for the add row, the rubric's id for an
-   * edit row - #249's key, by the review of 14 พ.ย. 2569 (#276). The row is
-   * drawn inside the list and so is drawn anew whenever the list is, which a
-   * flag of its own would not survive; `busy` is the page's and would close a
-   * row whose save is not the one out (#242's `rubpagewide`).
+   * Which opening of the form has its own save out - #249's key, and since
+   * #328 the `showing` opening the save was sent from rather than the row's
+   * id. `busy` is the page's and would close a form whose save is not the one
+   * out (#242's `rubpagewide`). From 14 พ.ย. 2569 (#276) the key was the
+   * rubric's id or `'new'`, because the row was drawn inside the list and drawn
+   * anew whenever the list was; the dialog is not, and the owner's answer of
+   * 28 November 2569 (#336) has Escape inert only while *this* dialog's save
+   * is out, which an id cannot say once the same rubric is opened again.
+   * `Departments.js`' `savingOf` carries the reasons.
    */
   const [sendingFor, setSendingFor] = useState(null)
-  const formOf = subject => subject?.id ?? 'new'
 
   const report = useCallback(error => {
     // A 401 already raises the shell's dialog; saying it again here would put a
@@ -236,8 +260,18 @@ export default function Rubrics() {
             current && !current.id ? { ...current, display_order: answer.next_order ?? 1 } : current,
           )
         }
-        // held-sentence: the rows that add and change a rubric are drawn inside the list since #276, so no read lands while the list is replaced and there is nothing to hold a sentence for (#276)
-        if (waiting.current && waiting.current.of === key) setNotice(waiting.current.said)
+        // #276 drew the form inside the list, so no read landed while the list
+        // was replaced and nothing was held; a marker of `held-sentences.js` said so
+        // until #328 (30 November 2569). The form is a dialog over the list
+        // now and `{!editing && <Notice/>}` keeps the banner off the screen
+        // while it is open, which is what `held-sentences.js` reads as covered
+        // (#341's answer ข) - a marker that outlives its gap is an exemption
+        // (#141). #337: the refusal wins; the sentence is read out of the ref
+        // before the updater, the `finally` below clearing it first.
+        if (waiting.current && waiting.current.of === key) {
+          const said = waiting.current.said
+          setNotice(shown => (shown?.error ? shown : said))
+        }
       }
       // Whether it drew, for a handler that has a sentence to say - #203. It
       // answers *the read was not refused* and not *the screen is still the one
@@ -297,6 +331,12 @@ export default function Rubrics() {
    * list on 14 พ.ย. 2569, so every read that lands draws the table the sentence
    * is about and says it there. `docs/lessons.md` §#246 carries why the hold was
    * right while it stood.
+   *
+   * Since #328 (30 พ.ย. 2569) the rows are gone and the form is a dialog over
+   * the list, so the reason above holds for the list and not for the form: a
+   * read that lands while the dialog is open draws the table under its cover,
+   * and the banner is not drawn until the dialog closes (`{!editing && ...}`,
+   * #341's answer ข), which is what keeps the sentence now.
    */
 
   /**
@@ -380,6 +420,25 @@ export default function Rubrics() {
    */
   const showing = useRef(null)
 
+  // Whether the form's dialog is up, for `refuse` - #328. This screen has
+  // had no hold since #276 (the block above `onPage` says why, and what
+  // keeps the sentence since #328), so this ref
+  // has one reader. The dialog's own refusal goes with the dialog (#307's
+  // shape).
+  const formShown = useRef(false)
+  useEffect(() => {
+    formShown.current = Boolean(editing)
+    if (!editing) setRefused(null)
+  }, [editing])
+
+  // The save's refusal, said in the dialog while it is open and on the page
+  // once it has gone - a refusal that arrives after ยกเลิก is still owed to
+  // the person (#146). #328, `Departments.js`' `refuse`.
+  const refuse = error => {
+    if (!formShown.current) return report(error)
+    if (!error.expired) setRefused({ error: true, message: error.message })
+  }
+
   // Read afresh rather than editing the row the table happens to be holding.
   const openEditor = async rubric => {
     const ask = {}
@@ -414,7 +473,7 @@ export default function Rubrics() {
     // the server, a rubric not being moved between curricula.
     const draft = { ...fields, program_id: program }
     setWriting(true)
-    setSendingFor(formOf(editing))
+    setSendingFor(sent)
     try {
       if (editing?.id) await updateRubric(editing.id, draft)
       else await createRubric(draft)
@@ -428,6 +487,9 @@ export default function Rubrics() {
       // outside-the-filter: a rubric is written into the curriculum the list is showing, there being no หลักสูตร field since the add row of 14 พ.ย. 2569, so the row saved is never outside the filter (#276)
       // #247 asked here from 29 ตุลาคม 2569 until then, the field being open on
       // an add. `lib/outsideTheFilter.js` carries that population.
+      // Asked again by #328 (30 พ.ย. 2569), when the form became a dialog: it
+      // still has no หลักสูตร field and an edit still moves nothing, so the
+      // marker stands.
       const said = { error: false, message: 'บันทึกข้อมูลเรียบร้อยแล้ว' }
       // #203 - the sentence waits for the read that draws it, and #209 has it
       // handed over before the await: only `load` learns that the page has gone
@@ -444,9 +506,9 @@ export default function Rubrics() {
       const drawing = onScreen.current
       await drawing(() => onScreen.current === drawing)
     } catch (error) {
-      if (showing.current === sent) report(error)
+      if (showing.current === sent) refuse(error)
     } finally {
-      setSendingFor(null)
+      setSendingFor(of => (of === sent ? null : of))
       setWriting(false)
     }
   }
@@ -505,28 +567,45 @@ export default function Rubrics() {
     }
   }
 
+  // #328 - ยกเลิก no longer clears the page's notice, #307's answer on
+  // `Users.js`: what is in it landed while the dialog was open and was never
+  // drawn, and is read now. The save's own refusal is `refused`, which goes
+  // with the dialog.
   const cancel = () => {
-    setNotice(null)
     setEditing(null)
   }
 
-  // The row being added is drawn above the list, and the row being changed
-  // where the rubric stood - #276. Both read `draft`, which is why it is held
-  // here rather than in the row.
-  const row = (
-    <RubricRow
-      draft={draft}
-      onChange={setDraft}
-      busy={busy}
-      sending={sendingFor === formOf(draft)}
-      onSave={save}
-      onCancel={cancel}
-    />
-  )
+  // Whether the form on the screen is the one whose save is out - #249, keyed
+  // on the opening since #328 (`sendingFor` says why). Read by the fields and
+  // by the dialog's Escape (#336).
+  const sending = sendingFor !== null && sendingFor === showing.current
 
   return (
     <div className={`space-y-6 ${CARD}`}>
-      <Notice notice={notice} />
+      {/* #328: while the form's dialog is open this is behind its cover, so
+          the dialog draws its own save's refusal and what lands here
+          meanwhile is read once it closes - #307's answer on `Users.js`. */}
+      {!editing && <Notice notice={notice} />}
+
+      {/* #328, `docs/ui-consistency.md` rule 8 (27 November 2569): the form is
+          a dialog over the list, and no longer a row of it (#276). */}
+      {editing && (
+        <FormDialog
+          title={editing.id ? 'แก้ไข Rubric' : 'เพิ่ม Rubric'}
+          notice={refused}
+          saving={sending}
+          onCancel={cancel}
+        >
+          <RubricForm
+            draft={draft}
+            onChange={setDraft}
+            busy={busy}
+            sending={sending}
+            onSave={save}
+            onCancel={cancel}
+          />
+        </FormDialog>
+      )}
 
       <PageHeader
         heading={<ContentTitle icon={TITLE_ICON}>ข้อมูล Rubric กลาง</ContentTitle>}
@@ -595,7 +674,6 @@ export default function Rubrics() {
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100">
-            {editing && !editing.id && row}
             {loading && (
               <tr>
                 <td colSpan={5} className="px-4 py-8 text-center text-slate-500">
@@ -612,17 +690,10 @@ export default function Rubrics() {
             )}
             {!loading &&
               data.rubrics.map(rubric =>
-                editing?.id === rubric.id ? (
-                  <RubricRow
-                    key={rubric.id}
-                    draft={draft}
-                    onChange={setDraft}
-                    busy={busy}
-                    sending={sendingFor === formOf(draft)}
-                    onSave={save}
-                    onCancel={cancel}
-                  />
-                ) : (
+                // #328: the row being changed is not drawn as a form any more;
+                // the indentation below is the ternary's, kept so the mutants
+                // quoting these rows still find them (#189).
+                (
                   <tr key={rubric.id}>
                     {/* ลำดับ leads the row since the owner's request of
                         14 พ.ย. 2569. The code is still the table's natural key,

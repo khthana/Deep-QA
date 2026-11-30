@@ -121,12 +121,19 @@ FILES = {
     "route": "backend/routes/rubrics.js",
     "page": "frontend/src/pages/Rubrics.js",
     "menu": "frontend/src/components/SidebarItem/DeprtAdmin.js",
-    "row": "frontend/src/components/rubrics/RubricRow.js",
+    # `RubricRow.js` until #328 (30 พ.ย. 2569), which drew the form in a
+    # dialog and deleted the row.
+    "form": "frontend/src/components/rubrics/RubricForm.js",
 }
 
 # Kept as a record of a claim proved once against code that no longer exists:
 # the criteria-count column went on 14 พ.ย. 2569 by the owner's answer to #276.
-SUPERSEDED = {"countnotshown"}
+#
+# `addrowatbottom` was withdrawn, and `rowownsitsflag` taken out, on 30 พ.ย. 2569 by
+# #328, which put the form in a dialog over the list. There is no add row to
+# draw at the bottom; and a flag of the form's own is what the dialog would
+# need, so it was taken out (the note where it stood says why).
+SUPERSEDED = {"countnotshown", "addrowatbottom"}
 
 MUTANTS = {
     # Row 1 — a committee member is not asked which curriculum. The picker is
@@ -283,24 +290,30 @@ MUTANTS = {
         "setEditing({ display_order: data.next_order ?? 1 })",
         "setEditing({ display_order: 1 })",
     ),
-    # #276 - the add row's ยกเลิก does nothing.
+    # #276 - the add row's ยกเลิก does nothing. Re-aimed 30 พ.ย. 2569 (#328):
+    # one form in a dialog, so the mistake is the form's ยกเลิก doing nothing
+    # when it was opened to add.
     "addcancelkept": (
         "page",
-        "\n      onCancel={cancel}\n    />\n  )",
-        "\n      onCancel={() => {}}\n    />\n  )",
+        "            onCancel={cancel}\n          />\n",
+        "            onCancel={editing.id ? cancel : () => {}}\n          />\n",
     ),
     # #276 - the edit row's ยกเลิก does nothing; the add row's still closes.
+    # Re-aimed the same way and the same day.
     "editcancelkept": (
         "page",
-        "                    onCancel={cancel}\n",
-        "                    onCancel={() => {}}\n",
+        "            onCancel={cancel}\n          />\n",
+        "            onCancel={editing.id ? () => {} : cancel}\n          />\n",
     ),
     # #276 - the add row drawn under the list instead of above it.
+    # A record since #328 (`SUPERSEDED` says why). Its edits read the form's
+    # file, where neither can match: `</tbody>` is still in the page, and a
+    # record has to apply nowhere for `anchors.py` to keep it.
     "addrowatbottom": [
-        ("page",
+        ("form",
          "            {editing && !editing.id && row}\n",
          ""),
-        ("page",
+        ("form",
          "          </tbody>",
          "            {editing && !editing.id && row}\n          </tbody>"),
     ],
@@ -338,21 +351,12 @@ MUTANTS = {
     "addorderkept": ('page',
         '          addOrderOf.current = data.of\n',
         ''),
-    "rowownsitsflag": [
-        ("row",
-         "import { FaSave } from 'react-icons/fa'\n",
-         "import { useState } from 'react'\nimport { FaSave } from 'react-icons/fa'\n"),
-        ("row",
-         "export default function RubricRow({ draft, onChange, busy, sending, onSave, onCancel }) {\n",
-         "export default function RubricRow({ draft, onChange, busy, onSave, onCancel }) {\n"
-         "  const [sending, setSending] = useState(false)\n"),
-        ("row",
-         "    event.preventDefault()\n    onSave({\n",
-         "    event.preventDefault()\n    setSending(true)\n    onSave({\n"),
-        ("row",
-         "      display_order: draft.display_order,\n    })\n",
-         "      display_order: draft.display_order,\n    }).finally(() => setSending(false))\n"),
-    ],
+    # `rowownsitsflag` - the row's own flag, the code before the review of
+    # 14 พ.ย. 2569 - was taken out on 30 พ.ย. 2569 by #328. In a dialog the form
+    # is mounted afresh with each opening and not drawn anew with the list, so
+    # a flag of its own behaves as the page's key does: the mutant is
+    # equivalent, and its text still matched the form, so it could not stay as
+    # a record (`anchors.py` refuses a record that applies).
 }
 
 if __name__ == "__main__":

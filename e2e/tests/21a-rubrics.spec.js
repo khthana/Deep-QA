@@ -242,12 +242,12 @@ test('a rubric is added through the form, edited, and is not there until it is s
   );
 
   await openAddForm(page);
-  await expect(page.locator('table tbody tr').first()).toBeVisible();
   await expect(editRow(page)).toHaveCount(1);
-  expect(
-    await page.locator('table tbody tr').first().getByRole('textbox', { name: 'รหัส Rubric' }).count(),
-    'the add row is the first row of the table',
-  ).toBe(1);
+  // Since #328 (30 พ.ย. 2569) the form is a dialog over the list rather than
+  // the table's first row: the dialog is the add form's, and the list is
+  // still drawn behind it, as it was before the press.
+  await expect(page.getByRole('dialog', { name: 'เพิ่ม Rubric' })).toBeVisible();
+  expect(await listedCodes(page), 'the list is drawn behind the dialog').toEqual(before);
   await expect(page.getByRole('spinbutton', { name: 'ลำดับ' })).toHaveValue(String(nextOrder));
   await page.getByRole('button', { name: 'ยกเลิก' }).click();
   await expect(editRow(page)).toHaveCount(0);
@@ -268,12 +268,15 @@ test('a rubric is added through the form, edited, and is not there until it is s
   await expect(rubricRow(page, MINE)).toBeVisible();
   await expect(rubricRow(page, MINE)).toContainText('เกณฑ์ที่เพิ่มระหว่างการทดสอบ');
 
-  // The edit row stands where the rubric stood, and ยกเลิก - which the
-  // delivered edit row did not have (#276) - puts the row back as it was.
+  // The edit form opens over the list, the rubric's row still drawn behind it
+  // (#328; from #276 to then the edit row stood where the rubric stood), and
+  // ยกเลิก leaves the row as it was.
   await openEditor(page, MINE);
-  await expect(rubricRow(page, MINE)).toHaveCount(0);
+  await expect(page.getByRole('dialog', { name: 'แก้ไข Rubric' })).toBeVisible();
+  await expect(rubricRow(page, MINE)).toContainText('เกณฑ์ที่เพิ่มระหว่างการทดสอบ');
   await page.getByPlaceholder('เช่น การนำเสนอผลงาน').fill('ไม่ได้บันทึก');
   await page.getByRole('button', { name: 'ยกเลิก' }).click();
+  await expect(editRow(page)).toHaveCount(0);
   await expect(rubricRow(page, MINE)).toContainText('เกณฑ์ที่เพิ่มระหว่างการทดสอบ');
 
   await openEditor(page, MINE);
@@ -487,42 +490,12 @@ test('the add row is not offered while another curriculum is read, and starts fr
   await page.getByRole('button', { name: 'ยกเลิก' }).click();
 });
 
-test('an edit row drawn again while its save is out keeps its fields shut', async ({ page }) => {
-  // The review of 14 พ.ย. 2569 (#276): the edit row is drawn inside the list,
-  // and a curriculum switched away and back while its save is out draws it
-  // anew. The flag that shuts its fields has to outlive that, which a flag the
-  // row held itself did not.
-  await signInAsDepartmentCommittee(page);
-  await openRubricsOn(page, '0501');
-  await settled(table(page));
-  // Whatever the list draws first: the serial rows above take rubrics away (#129).
-  const [subject] = await listedCodes(page);
-  await openEditor(page, subject);
-  const code = page.getByRole('textbox', { name: 'รหัส Rubric' });
-
-  const letGo = await gateRequests(page, url => new RegExp(`^${API}/[0-9]+$`).test(url.pathname));
-  const saved = page.waitForResponse(
-    answer =>
-      new RegExp(`^${API}/[0-9]+$`).test(new URL(answer.url()).pathname) &&
-      answer.request().method() === 'PUT',
-  );
-  await page.getByRole('button', { name: 'บันทึก' }).click();
-  await expect(code).toBeDisabled();
-
-  await filterTo(page, '0503');
-  await settled(table(page));
-  await expect(code).toHaveCount(0);
-  await filterTo(page, '0501');
-  await settled(table(page));
-  await expect(rubricRow(page, subject)).toHaveCount(0);
-  await expect(code).toHaveValue(subject);
-  // The claim, on the row drawn anew.
-  await expect(code).toBeDisabled();
-
-  letGo();
-  expect((await saved).status()).toBe(200);
-  await expect(code).toHaveCount(0);
-});
+// 'an edit row drawn again while its save is out keeps its fields shut' stood
+// here from the review of 14 พ.ย. 2569 (#276) to #328 (30 พ.ย. 2569). The edit
+// form is a dialog now, not drawn anew with the list, and the curriculum switch
+// the row arranged its situation through is under the dialog's cover; the
+// mutant it held, `21:rowownsitsflag`, was taken out as equivalent. The fields
+// shutting while the save is out stays `242a`'s Rubric row.
 
 test('an add row kept open across a switch of curriculum keeps what was typed and takes the new curriculum\'s order', async ({
   page,
@@ -530,6 +503,12 @@ test('an add row kept open across a switch of curriculum keeps what was typed an
   // The owner's answer ก to #276's third question (14 พ.ย. 2569). The add row
   // saves into the curriculum the list is showing, so the ลำดับ it started from
   // the curriculum before is a number about a list nobody is looking at.
+  //
+  // Since #328 (30 พ.ย. 2569) the form is a dialog and the picker is under its
+  // cover, so a person cannot make this switch. `selectOption` does not press
+  // anything and still reaches the picker, which is a way in the tool has
+  // and a person does not (#47, #86): the row is kept as a net for the day a
+  // dialog leaves the picker live, and holds `21:addorderkept` meanwhile.
   await signInAsDepartmentCommittee(page);
   const first = await openRubricsOn(page, '0501');
   await settled(table(page));

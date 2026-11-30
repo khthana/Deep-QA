@@ -216,14 +216,17 @@ const LIST_SCREENS = [
   {
     name: 'Rubric',
     file: 'Rubrics.js',
+    // #328 (30 November 2569): the form is a dialog over the list, and the
+    // page's banner is not drawn while it is open, so the rows below read it
+    // again once the form is put away.
+    dialog: true,
     account: ACCOUNTS.committee0501,
     open: (page) => openRubrics(page),
     detail: /^\/api\/rubrics\/\d+$/,
     edit: 'แก้ไข Rubric',
     remove: 'ลบ',
     confirm: 'ลบ Rubric',
-    // The edit row of #276, found by the form its fields name, because a row
-    // of the table has no heading to find it by.
+    // Found by the form's `id` - #276's edit row, in a dialog since #328.
     editForm: (page) => page.locator('form[id^="rubric-"]:not(#rubric-new)'),
     cancelDuringSave: true,
   },

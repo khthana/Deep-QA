@@ -101,12 +101,14 @@ from harness import main
 FILES = {
     # `RubricForm.js` was deleted on 14 พ.ย. 2569, when the owner's answer to
     # #276 drew the Rubric form as a row of the table (`RubricRow.js`) and took
-    # its หลักสูตร field away. The key points at the file the form went to only
+    # its หลักสูตร field away; #328 (30 พ.ย. 2569) put the form back in a
+    # dialog under the old name, without that field, and deleted `RubricRow.js`.
+    # The key points at the file the form went to only
     # because `save` copies every file named here; the mutant below quotes the
     # old form, matches nothing there - `anchors.py` checks that it still does
     # not - and is withdrawn to a record (`SUPERSEDED`), the claim it held
     # having gone with the field.
-    'rubric': 'frontend/src/components/rubrics/RubricRow.js',
+    'rubric': 'frontend/src/components/rubrics/RubricForm.js',
     'pair': 'frontend/src/components/programSubjects/ProgramSubjectForm.js',
     'outcome': 'frontend/src/components/plos/PloForm.js',
     'offering': 'frontend/src/components/offerings/OfferingForm.js',

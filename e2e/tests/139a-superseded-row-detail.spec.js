@@ -271,6 +271,10 @@ const LIST_SCREENS = [
   {
     name: 'Rubric',
     file: 'Rubrics.js',
+    // #328 (30 November 2569): the form is a dialog over the list, and the
+    // page's banner is not drawn while it is open, so the rows below read it
+    // again once the form is put away.
+    dialog: true,
     account: ACCOUNTS.committee0501,
     open: (page) => openRubrics(page),
     detail: /^\/api\/rubrics\/\d+$/,
@@ -278,8 +282,8 @@ const LIST_SCREENS = [
     addButton: 'เพิ่ม Rubric',
     add: 'เพิ่ม Rubric',
     remove: 'ลบ',
-    // The row forms of #276, told apart by the form each row's fields name:
-    // `rubric-new` for the add row, `rubric-<id>` for the edit row.
+    // Told apart by the form's `id`: `rubric-new` for the add form,
+    // `rubric-<id>` for an edit - the row forms of #276, in a dialog since #328.
     editForm: (page) => page.locator('form[id^="rubric-"]:not(#rubric-new)'),
     addForm: (page) => page.locator('form#rubric-new'),
     shows: (page) => page.getByRole('textbox', { name: 'รหัส Rubric', exact: true }).inputValue(),
