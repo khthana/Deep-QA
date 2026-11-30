@@ -957,7 +957,7 @@ test.describe('การเปิดรายวิชาในภาคกา�
     await subjectPicker(page).selectOption(subject);
 
     const write = await gate(page, /^\/api\/offerings$/, isWrite, answer);
-    await button(page, OPEN).click();
+    await button(page.getByRole('dialog'), OPEN).click();
     await write.sent;
 
     // Not disabled by the flag here either — only บันทึก is, and this form's is เปิดรายวิชา.

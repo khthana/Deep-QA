@@ -142,6 +142,13 @@
  *   made a problem; then `problems 4` at exactly those four; then
  *   `held 2 · covered 6 · marked 2 · problems 0` once the hold came out.
  *
+ *   30 November 2569 (#325): `Offerings.js`' form became a dialog and the
+ *   figures did not move. It stays *held*, rightly: its sections panel still
+ *   returns instead of the list and draws a `<Notice>` under no `!opening`,
+ *   so it is not covered, and the hold is kept for that panel alone. What
+ *   this class cannot see there is `opening` put back into `listReplaced`:
+ *   the three parts of the hold are all still present, so that reads as held.
+ *
  * Run: `npm run census` in `frontend/`. Its own fixtures: `npm run census:test`.
  * Its own fixtures are written from the rule, so they are silent about the two
  * ways a real site breaks it (#141, #124): the first run of this one was read

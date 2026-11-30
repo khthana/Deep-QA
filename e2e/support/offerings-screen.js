@@ -180,7 +180,11 @@ const offeringTermRow = (page, { code }) => offeringRow(page, code);
 /** The form that opens a subject for a term. */
 async function openForm(page) {
   await page.getByRole('button', { name: 'เปิดรายวิชา', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'เปิดรายวิชาในภาคการศึกษา' })).toBeVisible();
+  // Inside the dialog since #325: the page's own title, การเปิดรายวิชาในภาคการศึกษา, is
+  // on the screen behind it and holds these words (#116).
+  await expect(
+    page.getByRole('dialog').getByRole('heading', { name: 'เปิดรายวิชาในภาคการศึกษา' }),
+  ).toBeVisible();
 }
 
 const subjectPicker = page => page.locator('form select:has(option:text-is("เลือกรายวิชา"))');
@@ -209,7 +213,7 @@ async function openSubject(page, { subject, year, semester }) {
 
   await Promise.all([
     waitForDetail(page),
-    page.getByRole('button', { name: 'เปิดรายวิชา', exact: true }).click(),
+    page.getByRole('dialog').getByRole('button', { name: 'เปิดรายวิชา', exact: true }).click(),
   ]);
 }
 

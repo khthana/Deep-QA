@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 
 import ConfirmDialog from '../components/ConfirmDialog'
 import CopyTermPanel from '../components/offerings/CopyTermPanel'
+import FormDialog from '../components/FormDialog'
 import Notice from '../components/Notice'
 import PageHeader from '../components/PageHeader'
 import RowAction, { RowActions } from '../components/RowAction'
@@ -212,6 +213,10 @@ export default function Offerings() {
   const listOut = !termsRefused && (loading || (program !== '' && !termsRead))
   const listDrawn = !listOut && !termsRefused
   const [notice, setNotice] = useState(null)
+  // The form dialog's own refusal - #325, #319's shape (`Departments.js`
+  // carries the reasons, and #307's answer on `Users.js` is where it comes
+  // from). Cleared by the effect beside `formShown` when the dialog goes.
+  const [refused, setRefused] = useState(null)
   const [opening, setOpening] = useState(false)
   const [viewing, setViewing] = useState(null)
   const [removing, setRemoving] = useState(null)
@@ -223,6 +228,13 @@ export default function Offerings() {
   const [writing, setWriting] = useState(false)
   const [reading, setReading] = useState(false)
   const busy = writing || reading
+  /**
+   * Which opening of the form has its own save out - the owner's answer of
+   * 28 November 2569 (#336), which `FormDialog` asks every screen from #321
+   * on to hand it: Escape is inert only while *this* dialog's save is out.
+   * `Departments.js` carries the reasons.
+   */
+  const [savingOf, setSavingOf] = useState(null)
 
   const report = useCallback(error => {
     // A 401 already raises the shell's dialog; saying it again here would put a
@@ -299,11 +311,19 @@ export default function Offerings() {
           return HANDED_ON
         }
         setData(answer)
+        // #325 (30 November 2569): `listReplaced` is the sections panel's
+        // alone now - the form is a dialog over the list, and #341's answer ข
+        // has the banner's condition hold the claim for it - so a read that
+        // lands with the dialog open says its sentence at once, under the
+        // cover, and the person reads it when the dialog goes. The refusal
+        // wins over it (#337): the sentence is read out of the ref before the
+        // updater, because the `finally` below clears the ref first.
         if (waiting.current && waiting.current.of === key) {
           if (listReplaced.current) {
             waiting.current = { ...waiting.current, held: true }
           } else {
-            setNotice(waiting.current.said)
+            const said = waiting.current.said
+            setNotice(shown => (shown?.error ? shown : said))
           }
         }
       }
@@ -414,10 +434,35 @@ export default function Offerings() {
    * void on this screen, `save` never returning to the list for it to be said on
    * (#232).
    */
+  //
+  // #325 (30 November 2569): the form is a `FormDialog` over the list now,
+  // so it no longer replaces anything and this is `<SectionsPanel>`'s alone.
+  // The hold is kept for the panel and not for the dialog by #341's answer ข,
+  // which takes the hold out *where the form is a dialog*: under the cover the
+  // list is drawn and `{!opening && <Notice/>}` keeps the sentence off it
+  // until the dialog goes, while the panel still returns instead of the list
+  // and draws its own `<Notice>`. Everything above about the panel's window
+  // is unchanged - unreachable, and kept as a net (`250a`).
   const listReplaced = useRef(false)
   useEffect(() => {
-    listReplaced.current = Boolean(opening || viewing)
-  }, [opening, viewing])
+    listReplaced.current = Boolean(viewing)
+  }, [viewing])
+
+  // Whether the form dialog is open, readable after an await - for `refuse`
+  // below, which is its only reader (#325, `Students.js`' shape).
+  const formShown = useRef(false)
+  useEffect(() => {
+    formShown.current = opening
+    // #325 - the dialog's own refusal goes with the dialog (#307's shape).
+    if (!opening) setRefused(null)
+  }, [opening])
+
+  // The save's refusal, in the dialog while it is open and on the page once it
+  // has gone - #325, #319's shape (`Departments.js`).
+  const refuse = error => {
+    if (!formShown.current) return report(error)
+    if (!error.expired) setRefused({ error: true, message: error.message })
+  }
 
   /**
    * The held sentence, said when the list comes back - #246, and since the
@@ -437,13 +482,23 @@ export default function Offerings() {
    * clearing a held one: a sentence nothing clears is not a sentence that is
    * lost, it is one the next read says over a list it is not about (#205, #137).
    */
+  // #325 (30 November 2569): the panel closing is the only way back now - the
+  // form no longer replaces the list, so nothing is held while it is open. The
+  // paragraph above is a record of 30 ตุลาคม (#54): what still keeps the key
+  // still while a sentence is held is the panel's own branch, which returns
+  // before the pager and the filters; the form's half of that sentence went
+  // with the hold.
+  // The refusal wins here too (#337), untested: nothing reaches a held
+  // sentence on this screen at all, the panel's window being the net above.
   useEffect(() => {
-    if (opening || viewing) return
+    if (viewing) return
     const held = waiting.current
     if (!held?.held) return
-    if (held.of === readOf(page, program, year, semester)) setNotice(held.said)
+    if (held.of === readOf(page, program, year, semester)) {
+      setNotice(shown => (shown?.error ? shown : held.said))
+    }
     waiting.current = null
-  }, [opening, viewing, page, program, year, semester])
+  }, [viewing, page, program, year, semester])
 
   /**
    * The page the pager is on now, for a handler that has to know whether the
@@ -648,6 +703,7 @@ export default function Offerings() {
   const save = async draft => {
     const sent = showing.current
     setWriting(true)
+    setSavingOf(sent)
     try {
       const { offering } = await createOffering(draft)
       const mine = showing.current === sent
@@ -690,9 +746,10 @@ export default function Offerings() {
       await drawing(() => onScreen.current === drawing)
       if (mine) await refresh(offering.id, ask)
     } catch (error) {
-      if (showing.current === sent) report(error)
+      if (showing.current === sent) refuse(error)
     } finally {
       setWriting(false)
+      setSavingOf(of => (of === sent ? null : of))
     }
   }
 
@@ -920,9 +977,21 @@ export default function Offerings() {
 
   return (
     <div className={`space-y-6 ${CARD}`}>
-      <Notice notice={notice} />
+      {/* #325: behind the form dialog's cover while it is open, so the
+          dialog draws its own save's refusal and what lands here meanwhile
+          is read once it closes - #319's shape. */}
+      {!opening && <Notice notice={notice} />}
 
-      {opening ? (
+      {/* #325, `docs/ui-consistency.md` rule 8 (27 November 2569): the form is
+          a dialog over the list, no longer drawn in its place. The title is
+          the form's old heading, which names the term it opens in (#279). */}
+      {opening && (
+        <FormDialog
+          title={`เปิดรายวิชาในภาคการศึกษา ${term ? termLabel(term) : ''}`}
+          notice={refused}
+          saving={savingOf !== null && savingOf === showing.current}
+          onCancel={() => setOpening(false)}
+        >
         <OfferingForm
           programs={programs}
           defaultProgram={program}
@@ -932,11 +1001,18 @@ export default function Offerings() {
           onCancel={() => {
             // ยกเลิก does not write this: a form closing is nobody taking the
             // screen, and a save still out is owed its sentence (#146).
-            setNotice(null)
+            // #325 - nor does it clear the page's notice any more (#307's
+            // answer, #319's shape): what is in it landed while the dialog
+            // was open and is read now.
             setOpening(false)
           }}
         />
-      ) : (
+        </FormDialog>
+      )}
+
+      {/* #325: the list is drawn under the dialog now, not instead of it; the
+          fragment and its indentation are kept so the mutants quoting this
+          block still find it (#189). */}
         <>
           <PageHeader
             heading={<ContentTitle icon={TITLE_ICON}>การเปิดรายวิชาในภาคการศึกษา</ContentTitle>}
@@ -1090,7 +1166,6 @@ export default function Offerings() {
           )}
 
         </>
-      )}
 
       {term && (
         <CopyTermPanel

@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 
 import ContentMotionDIV from '../ContentMotionDIV'
-import { termLabel } from './terms'
 import { listOfferableSubjects } from '../../api/offerings'
 import { programNamed } from '../../lib/unitNamed'
 
@@ -81,7 +80,11 @@ export default function OfferingForm({
 
   // The term is not in the draft since 17 พ.ย. 2569 (#279): it is the list's, handed
   // in as `term`, and it cannot change while the form is drawn because the
-  // picker is drawn in the branch this form replaces.
+  // picker is drawn in the branch this form replaces. Since #325 (30 November
+  // 2569) the picker is drawn under the dialog instead, and what keeps it from
+  // being pressed is the `FormDialog` cover, a `fixed inset-0` box over the
+  // whole screen, and its `focusin` trap - the claim held, the reason
+  // that sentence gives for it did not (#54, #130).
   const [draft, setDraft] = useState({
     program_id: '',
     subject_id: '',
@@ -166,10 +169,9 @@ export default function OfferingForm({
   }
 
   return (
-    <ContentMotionDIV className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
-      <h2 className="mb-4 text-lg font-medium text-primary">
-        เปิดรายวิชาในภาคการศึกษา {termLabel(term)}
-      </h2>
+    // #325: the box and the heading are `FormDialog`'s now - the page draws
+    // this inside one, titled with the heading that was here.
+    <ContentMotionDIV>
 
       <form onSubmit={submit} className="space-y-4">
         <div className="grid gap-4 md:grid-cols-2">

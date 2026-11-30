@@ -967,7 +967,7 @@ test('ข้อมูลการเปิดรายวิชา (Offerings.js
       await offerings.openForm(page);
       await expect(offerings.subjectPicker(page).locator(`option[value="${PLACED[3]}"]`)).toHaveCount(1);
       await offerings.subjectPicker(page).selectOption(PLACED[3]);
-      await page.getByRole('button', { name: 'เปิดรายวิชา', exact: true }).click();
+      await page.getByRole('dialog').getByRole('button', { name: 'เปิดรายวิชา', exact: true }).click();
     },
   });
 });

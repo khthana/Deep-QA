@@ -625,7 +625,7 @@ test.describe('ข้อมูลการเปิดรายวิชา (Off
       success: { offering: existing },
       sentence: `เปิดรายวิชา ${existing.subject_id} ${existing.subject_name_th}`,
       what: 'the banner of the opening',
-      press: () => button(page, 'เปิดรายวิชา').click(),
+      press: () => button(page.getByRole('dialog'), 'เปิดรายวิชา').click(),
     });
   });
 

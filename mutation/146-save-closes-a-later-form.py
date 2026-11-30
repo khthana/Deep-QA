@@ -178,7 +178,7 @@ closure ของ handler เอง ไม่ใช่จาก state ประ�
 | `usersclosewins` | ผู้ใช้งาน — เติมท้าย `CLOSED` ด้วย `_ANY` | แถวที่ใบรับงานบอกว่ามันค้ำไว้ *a save that lands after แก้ไข leaves the form it found open* · *a save that lands after เพิ่ม leaves what was typed where it was* · ที่มา `docs/acceptance/11-user-accounts.md:1237` `docs/acceptance/11-user-accounts.md:1238` · **28 พ.ย. 2569 (#336): แถว *แก้ไข* ไม่รันบนจอนี้ตั้งแต่ #303 การกวาดของ #336 ได้ 1** |
 | `usersrefusalwins` | `users` — เติมท้าย `REPORTED` ด้วย `_ANY` | แถวที่ใบรับงานบอกว่ามันค้ำไว้ *a save refused after the screen moved on says nothing over the new form* · ที่มา `docs/acceptance/11-user-accounts.md:1239` |
 | `offeringsclosewins` | การเปิดรายวิชา: ฟอร์มที่เปิดขึ้นใหม่ถูกปิด และแผงของรายวิชาที่เพิ่งสร้างแย่งหน้าจอไป — เติมท้าย `MINE` ด้วย `_ANY` | แถวที่ใบรับงานบอกว่ามันค้ำไว้ *a save that lands after the form was opened again leaves what was typed where it was* · ที่มา `docs/acceptance/23-offerings.md:613` |
-| `offeringsrefusalwins` | `offerings` — เติมท้าย `REPORTED` ด้วย `_ANY` | แถวที่ใบรับงานบอกว่ามันค้ำไว้ *a save refused after the screen moved on says nothing over the new form* · ที่มา `docs/acceptance/23-offerings.md:614` |
+| `offeringsrefusalwins` | `offerings` — เติมท้าย `REPORTED` ด้วย `_ANY` · **เล็งใหม่ #325 (30 พ.ย. 2569)** ไปที่ `USERS_REPORTED` เพราะ `catch` เรียก `refuse` แล้ว — ความผิดเดิม กวาดซ้ำใน #325 | แถวที่ใบรับงานบอกว่ามันค้ำไว้ *a save refused after the screen moved on says nothing over the new form* · ที่มา `docs/acceptance/23-offerings.md:614` |
 | `closclosewins` | ผลการเรียนรู้รายวิชา: ดินสอของการ์ดอื่นเปิดฟอร์มที่สอง แล้วคำตอบเก่าปิดมัน — เติมท้าย `MINE` ด้วย `_ANY` | แถวที่ใบรับงานบอกว่ามันค้ำไว้ *a save that lands after another card's แก้ไข leaves that form open* · ที่มา `docs/acceptance/27-course-learning-outcomes.md:467` |
 | `closrefusalwins` | `clos` — เติมท้าย `NOTICED` ด้วย `_ANY` | แถวที่ใบรับงานบอกว่ามันค้ำไว้ *a save refused after the screen moved on says nothing over the new form* · ที่มา `docs/acceptance/27-course-learning-outcomes.md:468` |
 | `criteriaclosewins` | เกณฑ์การบรรลุผล — เติมท้าย `MINE` ด้วย `_ANY` | แถวที่ใบรับงานบอกว่ามันค้ำไว้ *a save that lands after another card's แก้ไข leaves that form open* · ที่มา `docs/acceptance/29-achievement-criteria.md:323` |
@@ -201,7 +201,7 @@ closure ของ handler เอง ไม่ใช่จาก state ประ�
 | `subjectscancelclears` | `subjects` — `setNotice(null) setEditing(null) }}` → `showing.current = null setNotice(null) setEditing(null) }}` · **เล็งใหม่ #321 (28 พ.ย. 2569)** ยึด `setEditing(null) }} />` — ความผิดเดิม กวาดซ้ำใน #321 ได้ 1 | แถวที่ใบรับงานบอกว่ามันค้ำไว้ *a save that nothing took the place of says what it did* · ที่มา `docs/acceptance/16-subjects.md:439` |
 | `userscancelclears` | `users` — `setNotice(null) setEditing(null) }}` → `showing.current = null setNotice(null) setEditing(null) }}` | แถวที่ใบรับงานบอกว่ามันค้ำไว้ *a save that nothing took the place of says what it did* · ที่มา `docs/acceptance/11-user-accounts.md:1240` |
 | `studentscancelclears` | `students` — `setNotice(null) setAdding(false) }}` → `showing.current = null setNotice(null) setAdding(false) }}` · **เล็งใหม่ #324 (29 พ.ย. 2569)** ยึด `setAdding(false) }} />` — ความผิดเดิม กวาดซ้ำใน #324 | แถวที่ใบรับงานบอกว่ามันค้ำไว้ *a save that nothing took the place of says what it did* · ที่มา `docs/acceptance/17-students.md:362` |
-| `offeringscancelclears` | `offerings` — `setNotice(null) setOpening(false) }}` → `showing.current = null setNotice(null) setOpening(false) }}` | แถวที่ใบรับงานบอกว่ามันค้ำไว้ *a save that nothing took the place of says what it did* · ที่มา `docs/acceptance/23-offerings.md:615` |
+| `offeringscancelclears` | `offerings` — `setNotice(null) setOpening(false) }}` → `showing.current = null setNotice(null) setOpening(false) }}` · **เล็งใหม่ #325 (30 พ.ย. 2569)** ยึด `setOpening(false) }} />` — ความผิดเดิม กวาดซ้ำใน #325 | แถวที่ใบรับงานบอกว่ามันค้ำไว้ *a save that nothing took the place of says what it did* · ที่มา `docs/acceptance/23-offerings.md:615` |
 | `closcancelclears` | `clos` — `setEditing(null) }}` → `showing.current = null setEditing(null) }}` | แถวที่ใบรับงานบอกว่ามันค้ำไว้ *a save that nothing took the place of says what it did* · *a refusal that nothing took the place of is still said* · ที่มา `docs/acceptance/27-course-learning-outcomes.md:469` `docs/acceptance/27-course-learning-outcomes.md:470` |
 | `criteriacancelclears` | `criteria` — `setEditing(null) }}` → `showing.current = null setEditing(null) }}` | แถวที่ใบรับงานบอกว่ามันค้ำไว้ *a save that nothing took the place of says what it did* · ที่มา `docs/acceptance/29-achievement-criteria.md:325` |
 | `behaviorscancelclears` | `behaviors` — `setEditing(null) }}` → `showing.current = null setEditing(null) }}` | แถวที่ใบรับงานบอกว่ามันค้ำไว้ *a save that nothing took the place of says what it did* · ที่มา `docs/acceptance/28-measurable-behaviors.md:325` |
@@ -372,7 +372,8 @@ MUTANTS = {
         '      waiting.current = { of: readOf(page, filters), said }\n'),
     # การเปิดรายวิชา: ฟอร์มที่เปิดขึ้นใหม่ถูกปิด และแผงของรายวิชาที่เพิ่งสร้างแย่งหน้าจอไป
     'offeringsclosewins': ('offerings', MINE, MINE_ANY),
-    'offeringsrefusalwins': ('offerings', REPORTED, REPORTED_ANY),
+    # #325 (30 พ.ย. 2569) เล็งใหม่ อย่าง `departmentsrefusalwins` ของ #319: `catch` เรียก `refuse`
+    'offeringsrefusalwins': ('offerings', USERS_REPORTED, USERS_REPORTED_ANY),
     # ผลการเรียนรู้รายวิชา: ดินสอของการ์ดอื่นเปิดฟอร์มที่สอง แล้วคำตอบเก่าปิดมัน
     'closclosewins': ('clos', MINE, MINE_ANY),
     'closrefusalwins': ('clos', NOTICED, NOTICED_ANY),
@@ -467,14 +468,16 @@ MUTANTS = {
         '            setAdding(false)\n'
         '          }}\n'
         '        />\n'),
+    # #325 (30 พ.ย. 2569) เล็งใหม่ อย่าง `studentscancelclears` ของ #324: ยกเลิกไม่มี
+    # `setNotice(null)` แล้ว ความผิดคงเดิม คือยกเลิกเขียน `null` อีกครั้ง ยึดท้าย `onCancel` ด้วย `/>`
     'offeringscancelclears': ('offerings',
-        '            setNotice(null)\n'
         '            setOpening(false)\n'
-        '          }}\n',
+        '          }}\n'
+        '        />\n',
         '            showing.current = null\n'
-        '            setNotice(null)\n'
         '            setOpening(false)\n'
-        '          }}\n'),
+        '          }}\n'
+        '        />\n'),
     'closcancelclears': ('clos',
         '                setEditing(null)\n'
         '              }}\n',

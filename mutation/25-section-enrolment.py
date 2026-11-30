@@ -24,7 +24,7 @@ does belong to the Offering. This is the file where that difference bites.
 
 Killing them:
 
-    cd e2e && npx playwright test 25a
+    cd e2e && npx playwright test tests/25a-section-enrolment.spec.js
 
 ## เล็งใหม่และกวาดซ้ำเมื่อ 30 ต.ค. 2569 (#249)
 

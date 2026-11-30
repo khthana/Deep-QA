@@ -194,7 +194,7 @@ test('row 4: the form opens a subject in the term the list shows', async ({ page
     page.waitForRequest(
       request => new URL(request.url()).pathname === API && request.method() === 'POST',
     ),
-    page.getByRole('button', { name: 'เปิดรายวิชา', exact: true }).click(),
+    page.getByRole('dialog').getByRole('button', { name: 'เปิดรายวิชา', exact: true }).click(),
   ]);
   const body = sent.postDataJSON();
   expect(
