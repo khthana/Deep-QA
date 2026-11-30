@@ -241,6 +241,9 @@ const LIST_SCREENS = [
     remove: 'ลบ',
     confirm: 'ลบเกณฑ์',
     cancelDuringSave: true,
+    // #327: the form is a dialog over the list, with the page's banner
+    // behind its cover - the removal row reads it with the form put away.
+    dialog: true,
   },
   {
     name: 'ผลการเรียนรู้ระดับหลักสูตร',

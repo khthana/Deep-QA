@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 
 import ConfirmDialog from '../components/ConfirmDialog'
+import FormDialog from '../components/FormDialog'
 import { BackArrow, BACK_BUTTON } from '../components/BackButton'
 import Notice from '../components/Notice'
 import PageHeader from '../components/PageHeader'
@@ -62,6 +63,13 @@ export default function RubricCriteria() {
   const [refusal, setRefusal] = useState(null)
   const [notice, setNotice] = useState(null)
   const [editing, setEditing] = useState(null)
+  /**
+   * The save's own refusal, drawn inside the form's dialog - #327, in #319's
+   * shape (`Departments.js` carries the reasons). Every other sentence that
+   * lands while the dialog is open goes to `notice`, which is not drawn until
+   * it closes. Cleared by the effect beside `formShown` when the dialog goes.
+   */
+  const [refused, setRefused] = useState(null)
   const [removing, setRemoving] = useState(null)
   /**
    * A write holds `writing` and a read holds `reading`, and a read puts down
@@ -70,6 +78,13 @@ export default function RubricCriteria() {
   const [writing, setWriting] = useState(false)
   const [reading, setReading] = useState(false)
   const busy = writing || reading
+  /**
+   * Which opening of the form has its own save out - the owner's answer of
+   * 28 November 2569 (#336): Escape is inert only while *this* dialog's save
+   * is out. Holds the `showing` opening the save was sent from, so it is a
+   * key and not a flag (#185, #249). `Departments.js` carries the reasons.
+   */
+  const [savingOf, setSavingOf] = useState(null)
 
   const report = useCallback(error => {
     // A 401 already raises the shell's dialog; saying it again here would put a
@@ -155,6 +170,24 @@ export default function RubricCriteria() {
    */
   const showing = useRef(null)
 
+  // Whether the form's dialog is up, for `refuse` - #327. This screen never
+  // had #246's hold (its save says the sentence after the reload, and the
+  // save closes the form first), so this ref has one reader. The dialog's
+  // own refusal goes with the dialog (#307's shape).
+  const formShown = useRef(false)
+  useEffect(() => {
+    formShown.current = Boolean(editing)
+    if (!editing) setRefused(null)
+  }, [editing])
+
+  // The save's refusal, said in the dialog while it is open and on the page
+  // once it has gone - a refusal that arrives after ยกเลิก is still owed to
+  // the person (#146). #327, `Departments.js`' `refuse`.
+  const refuse = error => {
+    if (!formShown.current) return report(error)
+    if (!error.expired) setRefused({ error: true, message: error.message })
+  }
+
   // Read afresh rather than editing the row the table happens to be holding.
   const openEditor = async criterion => {
     const ask = {}
@@ -186,6 +219,7 @@ export default function RubricCriteria() {
   const save = async draft => {
     const sent = showing.current
     setWriting(true)
+    setSavingOf(sent)
     try {
       if (editing?.id) await updateCriterion(rubricId, editing.id, draft)
       else await createCriterion(rubricId, draft)
@@ -198,11 +232,17 @@ export default function RubricCriteria() {
       // `Departments.js` carries the reasons.
       const drawing = onScreen.current
       const reloaded = await drawing(() => onScreen.current === drawing)
-      if (reloaded && showing.current === sent) setNotice(said)
+      if (reloaded && showing.current === sent) {
+        // #337 (29 November 2569): a refusal that landed while the dialog was
+        // up - a removal put away with Escape while its write was out (#204)
+        // - was never drawn, and the save's sentence does not write over it.
+        setNotice(shown => (shown?.error ? shown : said))
+      }
     } catch (error) {
-      if (showing.current === sent) report(error)
+      if (showing.current === sent) refuse(error)
     } finally {
       setWriting(false)
+      setSavingOf(of => (of === sent ? null : of))
     }
   }
 
@@ -255,20 +295,39 @@ export default function RubricCriteria() {
 
   return (
     <div className={`space-y-6 ${CARD}`}>
-      <Notice notice={notice} />
+      {/* #327: while the form's dialog is open this is behind its cover, so
+          the dialog draws its own save's refusal and what lands here
+          meanwhile is read once it closes - #307's answer on `Users.js`. */}
+      {!editing && <Notice notice={notice} />}
 
-      {editing ? (
+      {/* #327, `docs/ui-consistency.md` rule 8 (27 November 2569): the form is
+          a dialog over the list, and no longer drawn in its place. */}
+      {editing && (
+        <FormDialog
+          title={editing.id ? 'แก้ไขเกณฑ์การให้คะแนน' : 'เพิ่มเกณฑ์การให้คะแนน'}
+          notice={refused}
+          saving={savingOf !== null && savingOf === showing.current}
+          onCancel={() => setEditing(null)}
+        >
         <CriterionForm
           value={editing}
           rubric={data.rubric}
           busy={busy}
           onSave={save}
           onCancel={() => {
-            setNotice(null)
+            // #327 - ยกเลิก no longer clears the page's notice, #307's answer
+            // on `Users.js`: what is in it landed while the dialog was open
+            // and was never drawn, and is read now. The save's own refusal is
+            // `refused`, which goes with the dialog.
             setEditing(null)
           }}
         />
-      ) : (
+        </FormDialog>
+      )}
+
+      {/* #327: the list is drawn under the dialog now, not instead of it; the
+          fragment and its indentation are kept so the mutants quoting this
+          block still find it (#189). */}
         <>
           <PageHeader
             heading={
@@ -379,7 +438,6 @@ export default function RubricCriteria() {
             </table>
           </div>
         </>
-      )}
 
       <ConfirmDialog
         open={Boolean(removing)}

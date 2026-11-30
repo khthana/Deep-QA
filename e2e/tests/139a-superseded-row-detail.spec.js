@@ -288,6 +288,10 @@ const LIST_SCREENS = [
   {
     name: 'เกณฑ์การให้คะแนน',
     file: 'RubricCriteria.js',
+    // #327 (30 November 2569): the form is a dialog over the list, and the
+    // page's banner is not drawn while it is open, so the rows below read it
+    // again once the form is put away.
+    dialog: true,
     account: ACCOUNTS.committee0501,
     // RUB-01 is the seeded rubric with the most criteria — three — and it is
     // reached the way a person reaches it, through #21's link.

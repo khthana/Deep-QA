@@ -249,9 +249,11 @@ MUTANTS = {
         "      const drawing = onScreen.current\n      await drawing(() => onScreen.current === drawing)\n",
         "      const drawing = onScreen.current\n      await drawing(() => true)\n"),
     # บันทึกเกณฑ์การให้คะแนน แล้วกระโดดออกไป Rubric อื่น
+    # Re-aimed by #327 (30 November 2569), the mistake kept: the save's say is
+    # #337's updater in a block now, whose head tells it from the removal's.
     "rubricsavehandlerstale": ("rubric",
-        ASKED + RUBRIC_SAID + "      if (showing.current === sent) report(error)\n",
-        ALWAYS + RUBRIC_SAID + "      if (showing.current === sent) report(error)\n"),
+        ASKED + "      if (reloaded && showing.current === sent) {\n",
+        ALWAYS + "      if (reloaded && showing.current === sent) {\n"),
     # ลบเกณฑ์การให้คะแนน แล้วกระโดดออกไป Rubric อื่น
     "rubricremovehandlerstale": ("rubric",
         ASKED + RUBRIC_SAID + "      setRemoving(null)\n",

@@ -47,7 +47,7 @@
 | `critorderlive` | ออกจากช่องลำดับของแฟ้มเดียวกัน | ข้ออ้างที่ 2 |
 | `critpagewide` | เช่นเดียวกับ `pspagewide` | ข้ออ้างที่ 3 |
 | `critformclosed` | เอาการ์ดออกจาก `setEditing(null)` ใน `RubricCriteria.js` | ข้ออ้างที่ 1 ของแถวที่สอง |
-| `critsentencesaid` | เอาการ์ดออกจาก `setNotice(said)` ในแฟ้มเดียวกัน | ข้ออ้างสุดท้ายของแถวที่สอง |
+| `critsentencesaid` | เอาการ์ดออกจาก `setNotice(said)` ในแฟ้มเดียวกัน | ข้ออ้างสุดท้ายของแถวที่สอง · เล็งใหม่ #327 (30 พ.ย. 2569) และ**รอด** — แบนเนอร์อยู่ใต้ผ้าคลุมของหน้าต่าง (#340) |
 
 สี่ตัวที่ชื่อลงท้าย `pagewide` คือรูปที่ตั๋ววินิจฉัย — ทุกตัวควบคุมอ่านธงของหน้า — ทำให้
 รันได้ และวางไว้ที่การประกาศ `sending` ไม่ใช่ที่ช่องใดช่องหนึ่ง เพราะข้ออ้างที่ 3 อ่าน
@@ -226,15 +226,16 @@ MUTANTS = {
                        "      if (showing.current === sent) setEditing(null)\n",
                        "      setEditing(null)\n"),
 
-    # `setNotice(said)` stands in both handlers of this file, so the span
-    # reaches the `catch` below it, where only `save` asks before reporting.
+    # `setNotice(said)` stood in both handlers of this file, so until #327 the
+    # span reached the `catch` below it, where only `save` asked before
+    # reporting. Re-aimed by #327 (30 November 2569), the mistake kept: the say
+    # became #337's updater in a block, whose head is the save's alone, so the
+    # anchor is that one line and the mutant still drops only
+    # `showing.current === sent`. It survives since: the banner is behind the
+    # dialog's cover while the row reads it (#340).
     'critsentencesaid': ('critpage',
-                         "      if (reloaded && showing.current === sent) setNotice(said)\n"
-                         "    } catch (error) {\n"
-                         "      if (showing.current === sent) report(error)\n",
-                         "      if (reloaded) setNotice(said)\n"
-                         "    } catch (error) {\n"
-                         "      if (showing.current === sent) report(error)\n"),
+                         "      if (reloaded && showing.current === sent) {\n",
+                         "      if (reloaded) {\n"),
 }
 
 main(FILES, MUTANTS)

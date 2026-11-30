@@ -63,7 +63,6 @@ function Field({ label, children, hint }) {
 export default function CriterionForm({ value, rubric, busy, onSave, onCancel }) {
   const [draft, setDraft] = useState(EMPTY)
   const [sending, setSending] = useState(false)
-  const editing = Boolean(value?.id)
 
   useEffect(() => {
     setDraft({ ...EMPTY, ...value })
@@ -90,10 +89,9 @@ export default function CriterionForm({ value, rubric, busy, onSave, onCancel })
   }
 
   return (
-    <ContentMotionDIV className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
-      <h2 className="mb-1 text-lg font-medium text-primary">
-        {editing ? 'แก้ไขเกณฑ์การให้คะแนน' : 'เพิ่มเกณฑ์การให้คะแนน'}
-      </h2>
+    <ContentMotionDIV>
+      {/* The box and the heading are `components/FormDialog.js`' since #327
+          (30 November 2569): the form is a dialog over the list. */}
       {/* Which rubric this criterion is being written into. The form is opened
           from that rubric's own page, but a person who has scrolled to the
           bottom of a long form no longer has the heading in view. */}
