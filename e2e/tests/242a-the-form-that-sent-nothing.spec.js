@@ -311,6 +311,21 @@ for (const screen of SCREENS) {
       expect(await form.isVisible(), 'the add form after the save answered').toBe(true);
       expect(await fresh.inputValue(), 'what was typed into it').toBe(TYPED);
       expect(await page.getByText(SAID).count(), "the first save's sentence").toBe(0);
+
+      // The read above cannot fail on its own: since #246 (29 ต.ค. 2569) a
+      // sentence that lands while a form is open is held, and since #341 (29
+      // พ.ย. 2569) the banner is not drawn under the dialog, so it counts 0
+      // whether or not anything was said (#340, `CLAUDE.md` - *a never said read
+      // taken while another mechanism holds the sentence cannot fail*). Close
+      // the add form and read again: ยกเลิก saves nothing and leaves the notice
+      // as it was (#307), so a sentence is drawn now only if one was said.
+      await cancelButton(page).click();
+      await expect(form).toBeHidden();
+      await page.waitForTimeout(SETTLE_MS);
+      expect(
+        await page.getByText(SAID).count(),
+        "the first save's sentence, the add form closed",
+      ).toBe(0);
     });
 
     if (screen.refusalRow) {

@@ -31,23 +31,23 @@
 | `psstatuslive` | เอาออกจากช่องสถานะของแฟ้มเดียวกัน | ข้ออ้างที่ 2 ของแถวแรก |
 | `pspagewide` | ให้ `sending` ทั้งแฟ้มอ่าน `busy` คือรูปก่อนตั๋วนี้เป๊ะ ๆ ทุกตัวควบคุมถือธงของหน้า | ข้ออ้างที่ 3 ของแถวแรก — ฟอร์มที่ไม่ได้ส่งอะไร |
 | `psformclosed` | เอา `showing.current === sent` ออกจาก `setEditing(null)` ใน `ProgramSubjects.js` | ข้ออ้างที่ 1 ของแถวที่สอง — ฟอร์มที่คำตอบไม่ได้ถูกส่งมาจากยังอยู่ |
-| `pssentencesaid` | เอาการ์ดออกจากบรรทัดที่ส่งต่อประโยคว่าสำเร็จ | ข้ออ้างสุดท้ายของแถวที่สอง — ไม่มีใครพูดอะไร · **29 พ.ย. 2569: รอด** ตั้งแต่ #246 พักประโยค (#340) |
+| `pssentencesaid` | เอาการ์ดออกจากบรรทัดที่ส่งต่อประโยคว่าสำเร็จ | ข้ออ้างสุดท้ายของแถวที่สอง — ไม่มีใครพูดอะไร · **29 พ.ย. 2569: รอด** ตั้งแต่ #246 พักประโยค (#340) · **30 พ.ย. 2569: ล้มอีกครั้ง** ที่ *the add form closed* (#340) |
 | `plonamedlive` | เช่นเดียวกับ `pstypelive` ที่ช่องชื่อผลการเรียนรู้ของ `PloForm.js` | ข้ออ้างที่ 1 ของแถวผลการเรียนรู้ |
 | `plotypelive` | ที่ช่องประเภทของแฟ้มเดียวกัน | ข้ออ้างที่ 2 |
 | `plopagewide` | เช่นเดียวกับ `pspagewide` | ข้ออ้างที่ 3 |
 | `ploformclosed` | เอาการ์ดออกจากบล็อกที่ปิดฟอร์มใน `Plos.js` | ข้ออ้างที่ 1 ของแถวที่สอง |
-| `plosentencesaid` | เอาการ์ดออกจากบรรทัดที่ส่งต่อประโยค | ข้ออ้างสุดท้ายของแถวที่สอง · **29 พ.ย. 2569: รอด** ตั้งแต่ #246 พักประโยค (#340) |
+| `plosentencesaid` | เอาการ์ดออกจากบรรทัดที่ส่งต่อประโยค | ข้ออ้างสุดท้ายของแถวที่สอง · **29 พ.ย. 2569: รอด** ตั้งแต่ #246 พักประโยค (#340) · **30 พ.ย. 2569: ล้มอีกครั้ง** ที่ *the add form closed* (#340) |
 | `ploreported` | เอาการ์ดออกจาก `report(error)` ใน `catch` | แถวที่สาม — คำปฏิเสธที่ไม่ได้พูดทับฟอร์มอื่น |
 | `rubcodelive` | เอา `disabled={sending}` ออกจากช่องรหัสของ `RubricForm.js` (ตั้งแต่ #276 คือ `RubricRow.js` และตั้งแต่ #328 กลับเป็น `RubricForm.js` ในหน้าต่างลอย) | ข้ออ้างที่ 1 ของแถว Rubric |
 | `ruborderlive` | ออกจากช่องลำดับของแฟ้มเดียวกัน | ข้ออ้างที่ 2 |
 | `rubpagewide` | เช่นเดียวกับ `pspagewide` | ข้ออ้างที่ 3 · กวาดซ้ำ 14 พ.ย. 2569 หลังเล็งใหม่ไปที่ `RubricRow.js` (#276): ตายที่ข้ออ้างที่ 3 ตามเดิม และแถวที่สองของจอนี้ตายด้วยที่ `fill` หมดเวลา เพราะช่องของแถวเพิ่มถือธงของหน้า — การจัดฉาก ไม่ใช่ข้ออ้าง (#266) |
 | `rubformclosed` | เอาการ์ดออกจาก `setEditing(null)` ใน `Rubrics.js` | ข้ออ้างที่ 1 ของแถวที่สอง |
-| `rubsentencesaid` | เอาการ์ดออกจากบรรทัดที่ส่งต่อประโยค | ข้ออ้างสุดท้ายของแถวที่สอง |
+| `rubsentencesaid` | เอาการ์ดออกจากบรรทัดที่ส่งต่อประโยค | ข้ออ้างสุดท้ายของแถวที่สอง · **30 พ.ย. 2569: ล้มอีกครั้ง** ที่ *the add form closed* (#340) |
 | `critweightlive` | เอา `disabled={sending}` ออกจากช่องน้ำหนักของ `CriterionForm.js` | ข้ออ้างที่ 1 ของแถวเกณฑ์ |
 | `critorderlive` | ออกจากช่องลำดับของแฟ้มเดียวกัน | ข้ออ้างที่ 2 |
 | `critpagewide` | เช่นเดียวกับ `pspagewide` | ข้ออ้างที่ 3 |
 | `critformclosed` | เอาการ์ดออกจาก `setEditing(null)` ใน `RubricCriteria.js` | ข้ออ้างที่ 1 ของแถวที่สอง |
-| `critsentencesaid` | เอาการ์ดออกจาก `setNotice(said)` ในแฟ้มเดียวกัน | ข้ออ้างสุดท้ายของแถวที่สอง · เล็งใหม่ #327 (30 พ.ย. 2569) และ**รอด** — แบนเนอร์อยู่ใต้ผ้าคลุมของหน้าต่าง (#340) |
+| `critsentencesaid` | เอาการ์ดออกจาก `setNotice(said)` ในแฟ้มเดียวกัน | ข้ออ้างสุดท้ายของแถวที่สอง · เล็งใหม่ #327 (30 พ.ย. 2569) และ**รอด** — แบนเนอร์อยู่ใต้ผ้าคลุมของหน้าต่าง (#340) · **30 พ.ย. 2569: ล้มอีกครั้ง** ที่ *the add form closed* (#340) |
 
 สี่ตัวที่ชื่อลงท้าย `pagewide` คือรูปที่ตั๋ววินิจฉัย — ทุกตัวควบคุมอ่านธงของหน้า — ทำให้
 รันได้ และวางไว้ที่การประกาศ `sending` ไม่ใช่ที่ช่องใดช่องหนึ่ง เพราะข้ออ้างที่ 3 อ่าน
@@ -233,8 +233,9 @@ MUTANTS = {
     # reporting. Re-aimed by #327 (30 November 2569), the mistake kept: the say
     # became #337's updater in a block, whose head is the save's alone, so the
     # anchor is that one line and the mutant still drops only
-    # `showing.current === sent`. It survives since: the banner is behind the
-    # dialog's cover while the row reads it (#340).
+    # `showing.current === sent`. It survived from #327 to #340: the banner was behind the
+    # dialog's cover while the row reads it (#340). Killed again since #340 (30
+    # November 2569), whose row closes the add form and reads again.
     'critsentencesaid': ('critpage',
                          "      if (reloaded && showing.current === sent) {\n",
                          "      if (reloaded) {\n"),
