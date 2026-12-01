@@ -261,6 +261,43 @@ test('a notice shape it cannot classify is reported rather than dropped', () => 
   assert.equal(found.unreadable.length, 1)
 })
 
+test('an updater that holds the sentence is a success sentence - #337, met by #330', () => {
+  const site = one(`
+    ${SWALLOWS}
+    const save = async draft => {
+      await createRow(draft)
+      await load(() => true)
+      setNotice(shown => (shown?.error ? shown : { error: false, message: 'saved' }))
+    }
+  `)
+  assert.equal(site.read, undefined)
+})
+
+test('an updater handing back a name bound to the sentence is one too', () => {
+  const site = one(`
+    ${ANSWERS}
+    const save = async draft => {
+      await createRow(draft)
+      const said = { error: false, message: 'saved' }
+      if (await load(() => true)) setNotice(shown => (shown?.error ? shown : said))
+    }
+  `)
+  assert.equal(site.read, 'directly')
+})
+
+test('an updater that hands back only what was shown says nothing about success', () => {
+  assert.deepEqual(
+    sites(`
+      ${SWALLOWS}
+      const save = async draft => {
+        setNotice(shown => (shown?.error ? shown : null))
+        await load(() => true)
+      }
+    `),
+    []
+  )
+})
+
 test('clearing the notice says nothing about success', () => {
   assert.deepEqual(
     sites(`

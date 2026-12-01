@@ -44,6 +44,12 @@ import { COGNITIVE_LEVELS, LEARNING_ACTIVITIES } from './labels'
  * `clos/CloForm.js`; what holds it **here** is `149a` and `151a`, whose rows
  * for this screen were red the evening this landed and die at a `fill` rather
  * than at a claim (#139).
+ *
+ * Dated 1 December 2569 (#330): the form is a dialog now, its cover lies over
+ * every other card's pencil and the way to another card is ยกเลิก, so the second
+ * card's form is a fresh mount and the re-render described above cannot be
+ * built. No mutant aims at the effect on this form; the paragraph above is the
+ * record of the day it was written.
  */
 export default function BehaviorForm({ behavior, busy, onSubmit, onCancel }) {
   const [draft, setDraft] = useState(EMPTY)
@@ -56,6 +62,12 @@ export default function BehaviorForm({ behavior, busy, onSubmit, onCancel }) {
     // card's save is still out and the component is re-rendered rather than
     // remounted (#220, #227). The subject changing is that arrival, so the flag
     // comes down with the draft it was raised over.
+    //
+    // Unreachable since #330 (1 December 2569): the form is a dialog whose
+    // cover lies over every other card's pencil, so the way to another card is
+    // ยกเลิก, which takes this component with the dialog - the next form is a
+    // fresh mount with the flag down. Kept, dated: what would make it reachable
+    // again is a form drawn with no cover over the list.
     setSending(false)
   }, [behavior])
 
@@ -64,11 +76,9 @@ export default function BehaviorForm({ behavior, busy, onSubmit, onCancel }) {
     draft.behavior_detail.trim() && draft.cognitive_level && draft.learning_activity
 
   return (
-    <ContentMotionDIV className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
-      <h2 className="text-lg font-medium text-primary">
-        {behavior ? `แก้ไขพฤติกรรมบ่งชี้ข้อ ${behavior.behavior_no}` : 'เพิ่มพฤติกรรมบ่งชี้'}
-      </h2>
-
+    <ContentMotionDIV>
+      {/* The box and the heading are `components/FormDialog.js`' since #330
+          (1 December 2569): the form is a dialog over the list. */}
       <form
         onSubmit={event => {
           event.preventDefault()
@@ -79,7 +89,7 @@ export default function BehaviorForm({ behavior, busy, onSubmit, onCancel }) {
             learning_activity: draft.learning_activity,
           }).finally(() => setSending(false))
         }}
-        className="mt-4 space-y-4"
+        className="space-y-4"
       >
         <label className="block">
           <span className="mb-1 block text-sm text-gray-500">รายละเอียดพฤติกรรม</span>

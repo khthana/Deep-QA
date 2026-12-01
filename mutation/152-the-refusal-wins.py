@@ -95,7 +95,7 @@ baseline **29 ผ่านทั้ง 29**
 | `closremovalanyway` | `clos` — `REMOVE_READS` → `REMOVE_ANYWAY` | แถวที่ใบรับงานบอกว่ามันค้ำไว้ *a removal whose reload is refused says the refusal and not that it removed* · ที่มา `docs/acceptance/27-course-learning-outcomes.md:597` |
 | `criteriasaveanyway` | `criteria` — `SAVE_READS` → `SAVE_ANYWAY` | แถวที่ใบรับงานบอกว่ามันค้ำไว้ *a save whose reload is refused says the refusal and not that it saved* · ที่มา `docs/acceptance/29-achievement-criteria.md:454` |
 | `criteriaremovalanyway` | `criteria` — `REMOVE_READS` → `REMOVE_ANYWAY` | แถวที่ใบรับงานบอกว่ามันค้ำไว้ *a removal whose reload is refused says the refusal and not that it removed* · ที่มา `docs/acceptance/29-achievement-criteria.md:455` |
-| `behaviorssaveanyway` | `behaviors` — `SAVE_READS` → `SAVE_ANYWAY` | แถวที่ใบรับงานบอกว่ามันค้ำไว้ *a save whose reload is refused says the refusal and not that it saved* · ที่มา `docs/acceptance/28-measurable-behaviors.md:454` |
+| `behaviorssaveanyway` | `behaviors` — `SAVE_READS` → `SAVE_ANYWAY` · **เล็งใหม่ #330 (1 ธ.ค. 2569)** ก่อนกวาด เพิ่ม `CLOS_SAYS_OVER_READS` → `CLOS_SAYS_OVER` ด้วยเหตุของ `clossaveanyway` — ความผิดเดิม · ตัวเดิมรันครั้งเดียวที่ `152a` แล้ว **รอด** (ผ่าน 2) | แถวที่ใบรับงานบอกว่ามันค้ำไว้ *a save whose reload is refused says the refusal and not that it saved* · ที่มา `docs/acceptance/28-measurable-behaviors.md:469` (เดิม `:454` ซึ่งเลื่อนไปก่อน #330 — แก้ 1 ธ.ค. 2569) |
 | `behaviorsremovalanyway` | `behaviors` — `REMOVE_READS` → `REMOVE_ANYWAY` | แถวที่ใบรับงานบอกว่ามันค้ำไว้ *a removal whose reload is refused says the refusal and not that it removed* · ที่มา `docs/acceptance/28-measurable-behaviors.md:455` |
 | `plansaveanyway` | `plan` — `SAVE_READS` → `SAVE_ANYWAY` | แถวที่ใบรับงานบอกว่ามันค้ำไว้ *a save whose reload is refused says the refusal and not that it saved* · ที่มา `docs/acceptance/31-teaching-plan.md:457` |
 | `planremovalanyway` | `plan` — `REMOVE_READS` → `REMOVE_ANYWAY` | แถวที่ใบรับงานบอกว่ามันค้ำไว้ *a removal whose reload is refused says the refusal and not that it removed* · ที่มา `docs/acceptance/31-teaching-plan.md:458` |
@@ -187,7 +187,8 @@ DREW_READS = ("        setData(answer)\n"
               "        }\n")
 DREW_UNSAID = "        setData(answer)\n"
 
-# #329: CourseOutcomes.js says its save through #337's updater.
+# #329: CourseOutcomes.js says its save through #337's updater, and since
+# #330 MeasurableBehaviors.js does too, in the same text.
 CLOS_SAYS_OVER_READS = ("        setNotice(shown =>\n"
                         "          shown?.error ? shown : ")
 CLOS_SAYS_OVER = "        setNotice("
@@ -204,7 +205,10 @@ MUTANTS = {
     'closremovalanyway': ('clos', REMOVE_READS, REMOVE_ANYWAY),
     'criteriasaveanyway': ('criteria', SAVE_READS, SAVE_ANYWAY),
     'criteriaremovalanyway': ('criteria', REMOVE_READS, REMOVE_ANYWAY),
-    'behaviorssaveanyway': ('behaviors', SAVE_READS, SAVE_ANYWAY),
+    # Re-aimed by #330 (1 December 2569) before its sweep, for #329's reason
+    # above: the save's line is #337's updater on this screen too.
+    'behaviorssaveanyway': [('behaviors', SAVE_READS, SAVE_ANYWAY),
+                            ('behaviors', CLOS_SAYS_OVER_READS, CLOS_SAYS_OVER)],
     'behaviorsremovalanyway': ('behaviors', REMOVE_READS, REMOVE_ANYWAY),
     'plansaveanyway': ('plan', SAVE_READS, SAVE_ANYWAY),
     'planremovalanyway': ('plan', REMOVE_READS, REMOVE_ANYWAY),

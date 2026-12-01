@@ -518,6 +518,9 @@ const CARD_SCREENS = [
   {
     name: 'พฤติกรรมบ่งชี้',
     file: 'MeasurableBehaviors.js',
+    // #330 (1 ธ.ค. 2569): the form is a dialog over the cards, as on
+    // ผลการเรียนรู้รายวิชา since #329 - the reasons are on that entry.
+    dialog: true,
     open: async (page) => {
       const [sectionId] = await behaviors.mySectionIds(page);
       const [clo] = await behaviors.myClos(page, sectionId);

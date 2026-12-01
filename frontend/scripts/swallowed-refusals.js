@@ -20,8 +20,15 @@
  * 1. Does the function say a **success** sentence? That is a `setNotice` whose
  *    argument is an object with `error: false`, or a name bound in the same
  *    function to such an object — the shape `SubjectStudents` uses, where the
- *    sentence is built as `said` and handed on. A function that says no success
- *    sentence is not in this family; nothing of it is read further.
+ *    sentence is built as `said` and handed on. Since #330 (1 December 2569)
+ *    also an **updater** whose body holds such an object or name - #337's
+ *    `setNotice(shown => (shown?.error ? shown : {...}))`. Read as an
+ *    unclassifiable shape, that updater took its function out of the family
+ *    altogether, because a function that says no success sentence is skipped before
+ *    its unreadable shapes are reported: the count went 20 -> 19 at #327
+ *    (`26fc3c5`) and 19 -> 18 at #329 (`d28f1a5`) with `problems 0` both
+ *    times (#208), and #330 would have made it 17. A function that says no
+ *    success sentence is not in this family; nothing of it is read further.
  * 2. If it does, every `await` in it whose callee is **a function in this file
  *    that catches without rethrowing** is a call to a loader that swallows. The
  *    classification is made from the code: a `catch` with no `throw` in it is a
@@ -62,10 +69,19 @@
  * - **It cannot see the order the person meets.** Which sentence wins is settled
  *   in the frames, which #152 had to sample per frame to measure (#164). This
  *   says only that the code does not read the answer.
- * - **A notice shape it cannot classify is a problem, not a pass.** A
+ * - **A notice shape it cannot classify is a problem, not a pass** - but only
+ *   in a function that also says a success sentence it *can* read. A
  *   `setNotice` whose argument is neither `null`, nor an object with `error`,
- *   nor a name bound to one, is reported where it sits in a function that calls
- *   a swallowing loader — so the shape that arrives next cannot arrive unseen.
+ *   nor a name bound to one, nor an updater holding one, is reported where it
+ *   sits in such a function. Where it is the function's only sentence, the
+ *   function is not in the family and nothing is reported: that is how #337's
+ *   updater went unseen for two tickets (#330), and the next shape can too.
+ * - **Whether an updater *returns* the sentence it holds** (#330). Any success
+ *   object, or name bound to one, anywhere in its body counts, so an updater
+ *   that builds one and hands back something else reads as saying it - and so
+ *   does any identifier in it that happens to share a bound name, a property
+ *   read (`x.said`) or an object key among them. That errs towards counting a site, the safe direction; nothing in `src/` is
+ *   written that way on 1 December 2569.
  *
  * ## In `CENSUSES` since #203, and what it was waiting for
  *
@@ -362,7 +378,9 @@ function successSentences(fn) {
         ? argument
         : argument.type === 'Identifier'
           ? bound.get(argument.name)
-          : null
+          : FUNCTIONS.has(argument.type)
+            ? heldBy(argument, bound)
+            : null
     if (!object) {
       unreadable.push(line)
       return
@@ -372,6 +390,26 @@ function successSentences(fn) {
     else if (flag !== 'true') unreadable.push(line)
   })
   return { says, unreadable }
+}
+
+/**
+ * The success sentence an updater handed to `setNotice` holds, if any (#330):
+ * an object with `error: false` written in its body, or a name bound in the
+ * enclosing function to one. Without one the updater stays unclassifiable.
+ */
+function heldBy(updater, bound) {
+  let held = null
+  walk(updater.body, inner => {
+    if (held) return
+    const object =
+      inner.type === 'ObjectExpression'
+        ? inner
+        : inner.type === 'Identifier'
+          ? bound.get(inner.name)
+          : null
+    if (object && errorFlag(object) === 'false') held = object
+  })
+  return held
 }
 
 /**
