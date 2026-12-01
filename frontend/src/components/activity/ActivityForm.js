@@ -65,6 +65,12 @@ import RowAction from '../RowAction'
  * about `<input>`, `<select>`, `<textarea>` and the submit button and so counts
  * neither of them; nothing in the suite presses either inside a held window,
  * measured on 30 ตุลาคม 2569.
+ *
+ * Dated 1 December 2569 (#332): the form is a dialog now, its cover lies over
+ * every other card's pencil and the way to another card is ยกเลิก, so the second
+ * card's form is a fresh mount and the re-render described above cannot be
+ * built. No mutant aims at the effect on this form; the paragraphs above are
+ * the record of the day they were written.
  */
 export default function ActivityForm({ activity, categories, clos, weeks, busy, onSubmit, onCancel }) {
   const [draft, setDraft] = useState(EMPTY)
@@ -77,6 +83,12 @@ export default function ActivityForm({ activity, categories, clos, weeks, busy, 
     // card's save is still out and the component is re-rendered rather than
     // remounted (#220, #227). The subject changing is that arrival, so the flag
     // comes down with the draft it was raised over.
+    //
+    // Unreachable since #332 (1 December 2569): the form is a dialog whose
+    // cover lies over every other card's pencil, so the way to another card is
+    // ยกเลิก, which takes this component with the dialog - the next form is a
+    // fresh mount with the flag down. Kept, dated: what would make it reachable
+    // again is a form drawn with no cover over the list.
     setSending(false)
   }, [activity])
 
@@ -105,11 +117,9 @@ export default function ActivityForm({ activity, categories, clos, weeks, busy, 
   const complete = draft.activity_name.trim() && draft.score_number.trim() !== ''
 
   return (
-    <ContentMotionDIV className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
-      <h2 className="text-lg font-medium text-primary">
-        {activity ? `แก้ไข ${activity.activity_name}` : 'เพิ่มกิจกรรมการเรียนรู้'}
-      </h2>
-
+    <ContentMotionDIV>
+      {/* The box and the heading are `components/FormDialog.js`' since #332
+          (1 December 2569): the form is a dialog over the list. */}
       <form
         onSubmit={event => {
           event.preventDefault()
@@ -127,7 +137,7 @@ export default function ActivityForm({ activity, categories, clos, weeks, busy, 
               .map(row => ({ clo_id: Number(row.clo_id), weight: row.weight === '' ? 0 : Number(row.weight) })),
           }).finally(() => setSending(false))
         }}
-        className="mt-4 space-y-4"
+        className="space-y-4"
       >
         <label className="block">
           <span className="mb-1 block text-sm text-gray-500">ชื่อกิจกรรม</span>

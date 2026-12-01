@@ -45,7 +45,7 @@ Killing them:
 | `duplicateoffered` | **แตะอะไร** form · **ทำอะไร** picker เลิกซ่อน CLO ที่แถวอื่นถืออยู่ | **แถวที่มันค้ำ · ตายที่** **แถว 3** · บรรทัด 144 `second` ต้องไม่มี CLO-1 · **แถวอื่นที่ตายไปด้วย** 4 (จำนวนตัวเลือกเกินไปหนึ่ง) · ที่มา `docs/acceptance/33-activity-editor.md:147` `docs/acceptance/33-activity-editor.md:84` |
 | `alwaysnew` | **แตะอะไร** screen · **ทำอะไร** บันทึกกิจกรรมเดิมด้วย POST เสมอ | **แถวที่มันค้ำ · ตายที่** **แถว 6** · บรรทัด 238 ต้องได้ 200 (ได้ 201) · **แถวอื่นที่ตายไปด้วย** 7 (ปนเปื้อน — แถว 6 ไม่ได้เปลี่ยนชื่อให้) · ที่มา `docs/acceptance/33-activity-editor.md:148` `docs/acceptance/33-activity-editor.md:86` |
 | `weightsunchecked` | **แตะอะไร** route · **ทำอะไร** เพดานผลรวมน้ำหนักเป็น 1000 แทน 100 | **แถวที่มันค้ำ · ตายที่** **แถว 5** · บรรทัด 208 ต้องได้ 400 · ที่มา `docs/acceptance/33-activity-editor.md:149` `docs/acceptance/33-activity-editor.md:91` |
-| `swallowrefusal` | **แตะอะไร** screen · **ทำอะไร** ประโยคปฏิเสธไม่ถูกตั้งเป็น notice | **แถวที่มันค้ำ · ตายที่** **แถว 5** · บรรทัด 209 ประโยค `activityCloWeights(110)` ต้องเห็นบนจอ · ที่มา `docs/acceptance/33-activity-editor.md:150` |
+| `swallowrefusal` | **แตะอะไร** screen · **ทำอะไร** ประโยคปฏิเสธไม่ถูกตั้งเป็น notice · **เล็งใหม่ #332 (1 ธ.ค. 2569)** บรรทัดเป็น `refuse(error)` ในหน้าต่าง — ความผิดเดิม: ประโยคไม่ถึงจอ ทั้งในหน้าต่างและบนหน้า · **ยังไม่ได้กวาด** | **แถวที่มันค้ำ · ตายที่** **แถว 5** · บรรทัด 209 ประโยค `activityCloWeights(110)` ต้องเห็นบนจอ · ที่มา `docs/acceptance/33-activity-editor.md:150` |
 | `cloofanyyear` | **แตะอะไร** route · **ทำอะไร** ตัด `AND sc.academic_year = c.academic_year` — picker เสนอ CLO ทุกปี | **แถวที่มันค้ำ · ตายที่** **แถว 4** · บรรทัด 170 `clos` ต้องยาวเท่า `CLOS.length` ของ seed · **แถวอื่นที่ตายไปด้วย** 3 (ป้าย CLO-1 โผล่ซ้ำจากอีกปี) · ที่มา `docs/acceptance/33-activity-editor.md:151` `docs/acceptance/33-activity-editor.md:83` |
 | `weeksofanysection` | **แตะอะไร** route · **ทำอะไร** สัปดาห์จากทุกตอนเรียน ไม่ใช่ของตอนเรียนนี้ | **แถวที่มันค้ำ · ตายที่** **แถว 4** · บรรทัด 185 จำนวนสัปดาห์ต้องเท่ากับ `planWeeksFor` ของตอนเรียนนี้ · ที่มา `docs/acceptance/33-activity-editor.md:152` `docs/acceptance/33-activity-editor.md:83` |
 | `onetypesent` | **แตะอะไร** form · **ทำอะไร** ส่ง `individual` เสมอไม่ว่าเลือกอะไร | **แถวที่มันค้ำ · ตายที่** **แถว 1** · บรรทัด 99 การ์ดต้องอ่านว่า *งานกลุ่ม* · **แถวอื่นที่ตายไปด้วย** 2 (ค่าที่โหลดกลับมาเป็น `individual`) · ที่มา `docs/acceptance/33-activity-editor.md:153` `docs/acceptance/33-activity-editor.md:79` |
@@ -113,17 +113,26 @@ MUTANTS = {
     # The refusal never reaches the page: the save fails, the banner does not
     # appear, and the person is left looking at a form that did nothing.
     # Kills row 5 at the sentence.
+    #
+    # Re-aimed by #332 (1 December 2569), the mistake kept: the save's refusal
+    # is said through `refuse`, inside the form's dialog, and the `finally`
+    # gained #336's `setSavingOf`. Row 5 reads the sentence page-wide, so the
+    # dialog's copy is what it now finds. Applied, eslint warns once that
+    # `refuse` is unused - a warning, which `react-scripts start` compiles
+    # through. Not swept: the owner asked for no e2e run on this ticket.
     "swallowrefusal": ("screen",
                        "      if (showing.current === sent && !error.expired)\n"
-                       "        setNotice({ error: true, message: error.message })\n"
+                       "        refuse(error)\n"
                        "    } finally {\n"
                        "      setBusy(false)\n"
+                       "      setSavingOf(of => (of === sent ? null : of))\n"
                        "    }\n"
                        "  }\n"
                        "\n"
                        "  const remove = async () => {",
                        "    } finally {\n"
                        "      setBusy(false)\n"
+                       "      setSavingOf(of => (of === sent ? null : of))\n"
                        "    }\n"
                        "  }\n"
                        "\n"

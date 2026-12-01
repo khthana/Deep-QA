@@ -4,6 +4,7 @@ import { useParams } from 'react-router-dom'
 import ActivityForm from '../components/activity/ActivityForm'
 import ConfirmDialog from '../components/ConfirmDialog'
 import ContentMotionDIV from '../components/ContentMotionDIV'
+import FormDialog from '../components/FormDialog'
 import Notice from '../components/Notice'
 import PageHeader from '../components/PageHeader'
 import { createActivity, deleteActivity, getActivities, updateActivity } from '../api/activities'
@@ -48,6 +49,10 @@ const TITLE_ICON = RxActivityLog
  * the list's own add button, as #31's does, and each card carries the CLOs it
  * is attributed to — so *editing loads what is there* is visible before the
  * form is even opened.
+ *
+ * Dated 1 December 2569 (#332): the form is a dialog over the list now
+ * (`docs/ui-consistency.md` rule 8), and no longer opens where the add button
+ * was. The cards it is about stay drawn under its cover.
  */
 export default function LearningActivities() {
   const { sectionId } = useParams()
@@ -56,7 +61,21 @@ export default function LearningActivities() {
   const [notice, setNotice] = useState(null)
   const [busy, setBusy] = useState(false)
   const [editing, setEditing] = useState(null)
+  /**
+   * The save's own refusal, drawn inside the form's dialog - #332, in #319's
+   * shape (`Departments.js` carries the reasons). Every other sentence that
+   * lands while the dialog is open goes to `notice`, which is not drawn until
+   * it closes. Cleared by the effect beside `formShown` when the dialog goes.
+   */
+  const [refused, setRefused] = useState(null)
   const [removing, setRemoving] = useState(null)
+  /**
+   * Which opening of the form has its own save out - the owner's answer of
+   * 28 November 2569 (#336): Escape is inert only while *this* dialog's save
+   * is out. Holds the `showing` opening the save was sent from, so it is a
+   * key and not a flag (#185, #249). `Departments.js` carries the reasons.
+   */
+  const [savingOf, setSavingOf] = useState(null)
 
   // #133 - what is drawn is the answer to the request the screen still wants.
   // Superseding one needs a jump between two Sections that leaves this screen
@@ -141,9 +160,30 @@ export default function LearningActivities() {
    */
   const showing = useRef(null)
 
+  // Whether the form's dialog is up, for `refuse` - #332. This screen never
+  // had #246's hold (its save closes the form before the reload, and the
+  // sentence follows the reload), so this ref has one reader. The dialog's
+  // own refusal goes with the dialog (#307's shape).
+  const formShown = useRef(false)
+  useEffect(() => {
+    formShown.current = Boolean(editing)
+    if (!editing) setRefused(null)
+  }, [editing])
+
+  // The save's refusal, said in the dialog while it is open and on the page
+  // once it has gone - a refusal that arrives after ยกเลิก is still owed to
+  // the person (#146). #332, `Departments.js`' `refuse`; the caller has
+  // already asked whether the session expired.
+  const refuse = error => {
+    const said = { error: true, message: error.message }
+    if (formShown.current) setRefused(said)
+    else setNotice(said)
+  }
+
   const save = async draft => {
     const sent = showing.current
     setBusy(true)
+    setSavingOf(sent)
     setNotice(null)
     try {
       if (editing === 'new') await createActivity(sectionId, draft)
@@ -155,15 +195,23 @@ export default function LearningActivities() {
       const drawing = onScreen.current
       const reloaded = await drawing(() => onScreen.current === drawing)
       if (reloaded && showing.current === sent)
-        setNotice({ error: false, message: 'บันทึกกิจกรรมแล้ว' })
+        // #337 (29 November 2569): a refusal that landed while the dialog
+        // was up - a removal sent after ยกเลิก while this save was out - is
+        // not written over by this save's sentence. Below the `if` so the
+        // block the card-screen mutants quote stays whole (#189).
+        setNotice(shown =>
+          shown?.error ? shown : { error: false, message: 'บันทึกกิจกรรมแล้ว' },
+        )
     } catch (error) {
       // The form stays open on a refusal, unlike the delete dialog: the draft
       // in it is the person's work, and a refusal about a weight or a repeated
       // ผลการเรียนรู้ is something they fix in the form they are looking at.
+      // Since #332 the refusal is said inside the form's dialog (`refuse`).
       if (showing.current === sent && !error.expired)
-        setNotice({ error: true, message: error.message })
+        refuse(error)
     } finally {
       setBusy(false)
+      setSavingOf(of => (of === sent ? null : of))
     }
   }
 
@@ -193,7 +241,10 @@ export default function LearningActivities() {
 
   return (
     <ContentMotionDIV className={`space-y-4 ${CARD}`}>
-      <Notice notice={notice} />
+      {/* #332: while the form's dialog is open this is behind its cover, so
+          the dialog draws its own save's refusal and what lands here
+          meanwhile is read once it closes - #307's answer on `Users.js`. */}
+      {!editing && <Notice notice={notice} />}
 
       {loading && !data && <p className="text-sm text-slate-500">กำลังโหลดข้อมูล…</p>}
 
@@ -214,19 +265,31 @@ export default function LearningActivities() {
             </p>
           </div>
 
-          {/* Not drawn while a form is open (#315): the form opens where the
-              button used to be, and the dialog tickets (#319-#334) revisit it. */}
-          {!editing && (
-            <PageHeader
-              addLabel="เพิ่มกิจกรรม"
-              onAdd={() => {
-                showing.current = {}
-                setEditing('new')
-              }}
-            />
-          )}
+          {/* From #315 to #332 (1 December 2569) this was not drawn while a
+              form was open, the form opening where the button had been. The
+              form is a dialog over the list now, and the button stays under
+              its cover so the focus has somewhere to go back to. */}
+          <PageHeader
+            addLabel="เพิ่มกิจกรรม"
+            onAdd={() => {
+              showing.current = {}
+              setEditing('new')
+            }}
+          />
 
+          {/* #332, `docs/ui-consistency.md` rule 8 (27 November 2569): the form
+              is a dialog over the list, and no longer drawn above it. */}
           {editing && (
+            <FormDialog
+              title={
+                editing === 'new'
+                  ? 'เพิ่มกิจกรรมการเรียนรู้'
+                  : `แก้ไข ${editing.activity_name}`
+              }
+              notice={refused}
+              saving={savingOf !== null && savingOf === showing.current}
+              onCancel={() => setEditing(null)}
+            >
             <ActivityForm
               activity={editing === 'new' ? null : editing}
               categories={data.categories}
@@ -240,6 +303,7 @@ export default function LearningActivities() {
                 setEditing(null)
               }}
             />
+            </FormDialog>
           )}
 
           {data.activities.length === 0 && (
