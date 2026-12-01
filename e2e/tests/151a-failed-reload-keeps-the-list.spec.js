@@ -107,13 +107,23 @@ for (const screen of CARD_SCREENS) {
       await button(page, 'บันทึก').click();
       await gates.write.sent;
 
+      // #329 (1 ธ.ค. 2569): on a dialog screen the cover lies over the other
+      // pencils, and ยกเลิก - free while a save is out (#228) - is the way in.
+      if (screen.dialog) await button(page, 'ยกเลิก').click();
       await pencils(page).nth(1).click();
       await boxOf(page, screen.field).fill(TYPED);
       await refuseTheReload(page, gates);
 
-      await refusalShown(page);
+      // On a dialog screen the refusal is held behind the cover until the form
+      // is put away (#307), so the form is read first and the refusal after.
+      if (!screen.dialog) await refusalShown(page);
       expect(await boxOf(page, screen.field).isVisible(), "the second card's form").toBe(true);
       expect(await boxOf(page, screen.field).inputValue(), 'what was typed').toBe(TYPED);
+      if (screen.dialog) {
+        await button(page, 'ยกเลิก').click();
+        await expect(boxOf(page, screen.field)).toBeHidden();
+        await refusalShown(page);
+      }
     });
 
     test('a reload that fails keeps the list it last drew', async ({ page }) => {

@@ -396,6 +396,14 @@ test.describe(`${CARD.name} (CloForm.js)`, () => {
     // not remounted here — the list is above the form, so the subject changes
     // underneath it — and the ten rows of `149a` and `151a` that this closes
     // all died at a `fill`, which is a timeout and not a claim (#139).
+    //
+    // Since #329 (1 ธ.ค. 2569) the form is a dialog whose cover lies over the
+    // other pencils, so a person reaches the second card by ยกเลิก first, and
+    // the dialog going takes `CloForm` with it: the second card's form is a
+    // fresh mount, live by construction. The row keeps its claim, which a
+    // person still meets; the re-render it was written for cannot be built,
+    // and `249:cloflagstuck` was taken out as equivalent (the sheet of #329).
+    if (CARD.dialog) await button(page, 'ยกเลิก').click();
     await pencils(page).nth(1).click();
     await expect(
       boxOf(page, CARD.field),

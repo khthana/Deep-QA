@@ -29,7 +29,12 @@
  * 1. Is it a sentence at all? A `set...` call handed an object with
  *    `error: false`, directly or by a name bound in the same function - the
  *    second shape is how `SubjectStudents.add` and `.remove` are written, and a
- *    census that only read the literal would miss them.
+ *    census that only read the literal would miss them. Since #329
+ *    (1 December 2569) also an **updater** whose body returns such an
+ *    object - #337's `setNotice(shown => (shown?.error ? shown : {...}))`,
+ *    which `CourseOutcomes.save` writes with the literal inline. Reading only
+ *    the argument, the census lost that site the day it was written and went
+ *    on reporting `problems 0` one sentence short (#208).
  * 2. Is there an `await` before it in the same function? A sentence said
  *    without waiting for anything cannot be late.
  * 3. Is it enclosed by the question? Four shapes count, because all four are in
@@ -110,6 +115,11 @@
  *   which reads as a value and so takes `position`. That is the cautious
  *   direction and it may be an overclaim, a constant being the same every time.
  *   Nothing in the tree writes one.
+ * - Whether an updater **returns** the sentence it holds (#329). It counts any
+ *   success literal, or name bound to one, anywhere in the updater's body, so
+ *   `s => s?.message === said.message ? s : null` reads as saying it. That errs
+ *   towards counting a site, which is the safe direction; nothing in `src/` is
+ *   written that way on 1 December 2569.
  * - Which **function** a name was bound in. The name-to-value map is read over
  *   the whole file, so a `const ask = {}` in one handler answers for another
  *   handler's `ask`. That direction understates - it can only turn a `position`
@@ -573,6 +583,16 @@ function examine(code) {
     else if (argument.type === 'Identifier') {
       const literal = literalsByName(fn).get(argument.name)
       if (saysSuccess(literal)) said = literal
+    } else if (FUNCTIONS.has(argument.type)) {
+      // An updater (#329): the sentence is what its body can hand back.
+      walk(argument.body, inner => {
+        if (said) return
+        if (saysSuccess(inner)) said = inner
+        else if (inner.type === 'Identifier') {
+          const literal = literalsByName(fn).get(inner.name)
+          if (saysSuccess(literal)) said = literal
+        }
+      })
     }
     if (!said) return
     sentences++

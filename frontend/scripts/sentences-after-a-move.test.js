@@ -47,6 +47,39 @@ test('a sentence named first is the same site - the shape reading the literal mi
   assert.equal(site.guard, undefined)
 })
 
+test('a sentence an updater hands back is the same sentence - #337 inline (#329)', () => {
+  const site = one(`
+    async function save() {
+      await saveIt(id)
+      setNotice(shown => (shown?.error ? shown : { error: false, message: 'done' }))
+    }
+  `)
+  assert.equal(site.guard, undefined)
+})
+
+test('an updater handing back a named sentence is the same sentence too', () => {
+  const site = one(`
+    async function save() {
+      await saveIt(id)
+      const said = { error: false, message: 'done' }
+      setNotice(shown => (shown?.error ? shown : said))
+    }
+  `)
+  assert.equal(site.guard, undefined)
+})
+
+test('an updater that hands back only a refusal is not this family', () => {
+  assert.equal(
+    sites(`
+      async function save() {
+        await saveIt(id)
+        setNotice(shown => shown ?? { error: true, message: 'no' })
+      }
+    `).length,
+    0,
+  )
+})
+
 test('a sentence with no await before it cannot be late', () => {
   assert.deepEqual(
     sites(`

@@ -490,6 +490,12 @@ const CARD_SCREENS = [
   {
     name: 'ผลการเรียนรู้รายวิชา',
     file: 'CourseOutcomes.js',
+    // #329 (1 ธ.ค. 2569): the form is a dialog over the cards, so its cover
+    // lies over every other card's pencil and the page's banner is not drawn
+    // while it is open. A row reaches another card's form by ยกเลิก first,
+    // which holds nothing while a save is out (#228), and reads a banner
+    // again with the form put away (#340).
+    dialog: true,
     open: async (page) => {
       const [sectionId] = await clos.mySectionIds(page);
       await clos.openClos(page, sectionId);
@@ -542,9 +548,26 @@ const CARD_SCREENS = [
   },
 ];
 
-/** The form's own heading: the one drawn immediately above the form itself. */
-const formHeading = (page) =>
-  page.locator('form').first().locator('xpath=preceding-sibling::h2[1]');
+/**
+ * The form's own heading: the one drawn immediately above the form itself, or
+ * since #329 (1 ธ.ค. 2569) on a dialog screen the dialog's title, which the
+ * dialog draws and the form no longer does.
+ */
+const formHeading = (page, screen) =>
+  screen.dialog
+    ? page.getByRole('dialog').getByRole('heading')
+    : page.locator('form').first().locator('xpath=preceding-sibling::h2[1]');
+
+/**
+ * On a dialog screen, ยกเลิก before another card's pencil - the cover lies over
+ * it, and ยกเลิก holds nothing while a save is out (#228), so this is the way a
+ * person has to the same situation (#217). Nothing on the five older screens.
+ */
+async function putAwayIfADialog(page, screen, heading) {
+  if (!screen.dialog) return;
+  await button(page, 'ยกเลิก').click();
+  await expect(heading).toBeHidden();
+}
 
 /** Every card's pencil, whose label starts with แก้ไข on all five screens. */
 const pencils = (page) => page.getByRole('button', { name: /^แก้ไข/ });
@@ -554,7 +577,7 @@ const pencils = (page) => page.getByRole('button', { name: /^แก้ไข/ })
  * the form still on the screen.
  */
 async function saveFromTheFirstCard(page, screen, answer) {
-  const heading = formHeading(page);
+  const heading = formHeading(page, screen);
   await expect(pencils(page).nth(1), 'a second card to press แก้ไข on').toBeVisible();
   await pencils(page).nth(0).click();
   await expect(heading).toBeVisible();
@@ -574,8 +597,11 @@ for (const screen of CARD_SCREENS) {
       await screen.open(page);
       const { write, heading } = await saveFromTheFirstCard(page, screen, { success: SAVED });
 
-      // No ยกเลิก: the list under the form disables nothing while a write is out.
+      // No ยกเลิก: the list under the form disables nothing while a write is out
+      // - except on a dialog screen, whose cover lies over the pencils (#329).
+      await putAwayIfADialog(page, screen, heading);
       await pencils(page).nth(1).click();
+      await expect(heading).toBeVisible();
       const second = await heading.textContent();
 
       const reloaded = waitForReload(page, screen.api);
@@ -587,6 +613,17 @@ for (const screen of CARD_SCREENS) {
       expect(await heading.isVisible(), "the second card's form").toBe(true);
       expect(await heading.textContent()).toBe(second);
       expect(await page.getByText(screen.saved).count(), "the first save's banner").toBe(0);
+      // #329: the banner is behind the dialog's cover while the form is open,
+      // so it is read again with the form put away (#340).
+      if (screen.dialog) {
+        await button(page, 'ยกเลิก').click();
+        await expect(heading).toBeHidden();
+        await page.waitForTimeout(SETTLE_MS);
+        expect(
+          await page.getByText(screen.saved).count(),
+          "the first save's banner with the form put away",
+        ).toBe(0);
+      }
     });
 
     test('a save refused after the screen moved on says nothing over the new form', async ({
@@ -596,7 +633,9 @@ for (const screen of CARD_SCREENS) {
       await screen.open(page);
       const { write, heading } = await saveFromTheFirstCard(page, screen, { refusal: REFUSED });
 
+      await putAwayIfADialog(page, screen, heading);
       await pencils(page).nth(1).click();
+      await expect(heading).toBeVisible();
       const second = await heading.textContent();
 
       write.open();
@@ -605,6 +644,16 @@ for (const screen of CARD_SCREENS) {
 
       expect(await page.getByText(REFUSED).count(), 'the overtaken refusal').toBe(0);
       expect(await heading.textContent(), "the second card's form").toBe(second);
+      // #329: read again with the form put away, as above.
+      if (screen.dialog) {
+        await button(page, 'ยกเลิก').click();
+        await expect(heading).toBeHidden();
+        await page.waitForTimeout(SETTLE_MS);
+        expect(
+          await page.getByText(REFUSED).count(),
+          'the overtaken refusal with the form put away',
+        ).toBe(0);
+      }
     });
 
     test('a save that nothing took the place of says what it did', async ({ page }) => {

@@ -10,12 +10,19 @@ const activities = require('./activities-screen');
  * The five ผู้สอน screens whose form sits above a list of cards, each card with
  * a pencil and a bin — written for `149a` and shared since #151, whose rows walk
  * the same five. `field` is a box every one of the screen's forms carries,
- * `saved` and `removed` the two banners.
+ * `saved` and `removed` the two banners. `dialog` marks a screen whose form has
+ * become a dialog over its cards (#329 on), which is no longer *above* them.
  */
 const CARD_SCREENS = [
   {
     name: 'ผลการเรียนรู้รายวิชา',
     file: 'CourseOutcomes.js',
+    // #329 (1 ธ.ค. 2569): the form is a dialog over the cards, so its cover
+    // lies over every other card's pencil and the page's banner is not drawn
+    // while it is open. A row reaches another card's form by ยกเลิก first,
+    // which holds nothing while a save is out (#228), and reads a banner
+    // again with the form put away (#340).
+    dialog: true,
     open: async (page) => {
       const [sectionId] = await clos.mySectionIds(page);
       await clos.openClos(page, sectionId);

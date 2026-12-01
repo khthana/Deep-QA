@@ -291,21 +291,15 @@ MUTANTS = {
     # The same for a refused save - the duplicate code, most of all. The form
     # closes on a save that never happened only if `setEditing(null)` had run,
     # which it had not, so the form stays open with no explanation at all.
+    #
+    # Re-aimed by #329 (1 December 2569), the mistake kept: the save's refusal
+    # goes through `refuse` now, into the form's dialog while it is open, and
+    # the mutant still drops the whole of the save's `catch`.
     "swallowsave": ("screen",
                     "      if (showing.current === sent && !error.expired)\n"
-                    "        setNotice({ error: true, message: error.message })\n"
-                    "    } finally {\n"
-                    "      setBusy(false)\n"
-                    "    }\n"
-                    "  }\n"
-                    "\n"
-                    "  const remove = async () => {",
-                    "    } finally {\n"
-                    "      setBusy(false)\n"
-                    "    }\n"
-                    "  }\n"
-                    "\n"
-                    "  const remove = async () => {"),
+                    "        refuse(error)\n"
+                    "    } finally {\n",
+                    "    } finally {\n"),
     # The row stops saying who last changed it. The data is all still correct;
     # what is gone is the only way two ผู้สอน editing one list find out which of
     # them wrote what is on the screen.

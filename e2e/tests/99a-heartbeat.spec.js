@@ -109,7 +109,14 @@ test('a click five minutes into the session sends a heartbeat', async ({ page })
   const { beats } = await atAnOpenForm(page);
   await page.clock.fastForward(FIVE_MINUTES);
 
-  await page.getByRole('heading').first().click();
+  // A press on something that is not a control. Since #329 (1 ธ.ค. 2569) the
+  // form is a dialog on this screen and its cover lies over the page's own
+  // heading, so the press lands on the dialog's title there.
+  const [screen] = CARD_SCREENS;
+  await (screen.dialog
+    ? page.getByRole('dialog').getByRole('heading')
+    : page.getByRole('heading').first()
+  ).click();
 
   expect(await settledCount(page, beats), 'heartbeats after a click').toBe(1);
   expect((await beats[0].response()).status(), 'the heartbeat, answered').toBe(204);

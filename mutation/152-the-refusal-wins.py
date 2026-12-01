@@ -91,7 +91,7 @@ baseline **29 ผ่านทั้ง 29**
 
 | ชื่อ | สิ่งที่มันทำ | ข้อยืนยันที่มันฆ่า (บันทึกย้อนหลัง) |
 |---|---|---|
-| `clossaveanyway` | `clos` — `SAVE_READS` → `SAVE_ANYWAY` | แถวที่ใบรับงานบอกว่ามันค้ำไว้ *a save whose reload is refused says the refusal and not that it saved* · ที่มา `docs/acceptance/27-course-learning-outcomes.md:596` |
+| `clossaveanyway` | `clos` — `SAVE_READS` → `SAVE_ANYWAY` · **เล็งใหม่ #329 (1 ธ.ค. 2569)** เพิ่ม `CLOS_SAYS_OVER_READS` → `CLOS_SAYS_OVER` เพราะบรรทัดพูดเป็น updater ของ #337 ซึ่งเก็บคำปฏิเสธไว้เอง ตัวเดิมจึงรอด — ความผิดเดิม | แถวที่ใบรับงานบอกว่ามันค้ำไว้ *a save whose reload is refused says the refusal and not that it saved* · ที่มา `docs/acceptance/27-course-learning-outcomes.md:596` |
 | `closremovalanyway` | `clos` — `REMOVE_READS` → `REMOVE_ANYWAY` | แถวที่ใบรับงานบอกว่ามันค้ำไว้ *a removal whose reload is refused says the refusal and not that it removed* · ที่มา `docs/acceptance/27-course-learning-outcomes.md:597` |
 | `criteriasaveanyway` | `criteria` — `SAVE_READS` → `SAVE_ANYWAY` | แถวที่ใบรับงานบอกว่ามันค้ำไว้ *a save whose reload is refused says the refusal and not that it saved* · ที่มา `docs/acceptance/29-achievement-criteria.md:454` |
 | `criteriaremovalanyway` | `criteria` — `REMOVE_READS` → `REMOVE_ANYWAY` | แถวที่ใบรับงานบอกว่ามันค้ำไว้ *a removal whose reload is refused says the refusal and not that it removed* · ที่มา `docs/acceptance/29-achievement-criteria.md:455` |
@@ -187,9 +187,20 @@ DREW_READS = ("        setData(answer)\n"
               "        }\n")
 DREW_UNSAID = "        setData(answer)\n"
 
+# #329: CourseOutcomes.js says its save through #337's updater.
+CLOS_SAYS_OVER_READS = ("        setNotice(shown =>\n"
+                        "          shown?.error ? shown : ")
+CLOS_SAYS_OVER = "        setNotice("
+
 # เขียนเป็น dict ตรง ๆ ไม่ใช่ loop - `anchors.py` อ่าน `MUTANTS` จาก AST
 MUTANTS = {
-    'clossaveanyway': ('clos', SAVE_READS, SAVE_ANYWAY),
+    # Re-aimed by #329 (1 December 2569), the mistake kept: the line that says
+    # the save is #337's updater now, which keeps a refusal already shown, so
+    # dropping `reloaded &&` alone survived the sweep - the claim is held in two
+    # places (#97). The mutant says the sentence over everything, as
+    # `203:rubricssaveanyway` does since #328.
+    'clossaveanyway': [('clos', SAVE_READS, SAVE_ANYWAY),
+                       ('clos', CLOS_SAYS_OVER_READS, CLOS_SAYS_OVER)],
     'closremovalanyway': ('clos', REMOVE_READS, REMOVE_ANYWAY),
     'criteriasaveanyway': ('criteria', SAVE_READS, SAVE_ANYWAY),
     'criteriaremovalanyway': ('criteria', REMOVE_READS, REMOVE_ANYWAY),

@@ -47,7 +47,7 @@
 | `sectionflagstuck` | ถอด `try/finally` ออก ธงขึ้นแล้วไม่ลง (#227) | ข้ออ้างที่ 3 — กล่องกลับมาพิมพ์ได้หลังคำปฏิเสธ ซึ่งเป็นข้ออ้างที่สองข้อข้างบนยังจริงอยู่ขณะที่มันเท็จ |
 | `sectionclearalways` | ล้างกล่องเมื่อคำตอบกลับมา **ไม่ว่าคำตอบคืออะไร** คือการเอาเงื่อนไข `!== false` ออก | ข้ออ้างที่ 4 — คำปฏิเสธไม่ได้ล้างอะไร ซึ่งเป็นอีกครึ่งของการย้ายการล้างไปไว้ที่คำตอบ |
 | `cloboxlive` | เอา `disabled={sending}` ออกจาก textarea ของ `clo_detail` คือโค้ดก่อนตั๋วนี้เป๊ะ ๆ (#115) | ข้ออ้างที่ 1 ของแถวผลการเรียนรู้รายวิชา — กล่องของการ์ดที่ส่งการบันทึก |
-| `cloflagstuck` | เอา `setSending(false)` ออกจากเอฟเฟกต์ที่ seed ด้วย subject **แต่ทิ้งคอมเมนต์ที่อธิบายมันไว้** เพราะสมอเล็งโค้ดที่มัตแตนต์ทำให้พัง ไม่ใช่คอมเมนต์ข้างมัน (#101, #121) | ข้ออ้างที่ 2 ของแถวนั้น — กล่องของการ์ดใบที่สองที่เปิดขณะการบันทึกของใบแรกยังค้างอยู่ ซึ่งเป็นข้ออ้างที่แถวนี้มีไว้เพื่อมัน · ข้ออ้างที่ 3 (ค่าที่กล่องนั้นรับไว้) เป็น**เครื่องมือ**ของข้ออ้างที่ 2 ไม่ใช่ข้ออ้างแยก เพราะตัวอ่านที่อ่านแต่ค่าแยกกล่องที่ไม่มีจากกล่องที่ว่างไม่ได้ (#164) |
+| `cloflagstuck` | **เอาออก #329 (1 ธ.ค. 2569)** ฟอร์มเป็นหน้าต่างลอย ทางไปการ์ดอื่นผ่านยกเลิก ซึ่งพา `CloForm` ไปด้วย การ์ดที่สองจึง mount ใหม่ด้วยธงลง มัตแตนต์สมมูล · รอดในการกวาดของ #329 ตามคำทำนาย · เดิม: เอา `setSending(false)` ออกจากเอฟเฟกต์ที่ seed ด้วย subject **แต่ทิ้งคอมเมนต์ที่อธิบายมันไว้** เพราะสมอเล็งโค้ดที่มัตแตนต์ทำให้พัง ไม่ใช่คอมเมนต์ข้างมัน (#101, #121) | ข้ออ้างที่ 2 ของแถวนั้น — กล่องของการ์ดใบที่สองที่เปิดขณะการบันทึกของใบแรกยังค้างอยู่ ซึ่งเป็นข้ออ้างที่แถวนี้มีไว้เพื่อมัน · ข้ออ้างที่ 3 (ค่าที่กล่องนั้นรับไว้) เป็น**เครื่องมือ**ของข้ออ้างที่ 2 ไม่ใช่ข้ออ้างแยก เพราะตัวอ่านที่อ่านแต่ค่าแยกกล่องที่ไม่มีจากกล่องที่ว่างไม่ได้ (#164) |
 
 `usernamepage`, `entryboxpage`, `groupskeyless` กับ `sectionclear` คือข้อเสนอหรือโค้ดเดิม
 ที่ถูกตัดสินแล้ว ทำให้รันได้ — อย่างละข้อ ซึ่งเป็นสิ่งเดียวที่เปลี่ยน *เราเลือกอย่างอื่น*
@@ -182,7 +182,14 @@ MUTANTS = {
                    '            disabled={sending}\n',
                    "            onChange={event => set('clo_detail', event.target.value)}\n"),
 
-    # 14 - the way back in taken away, which is the code as it stood until the
+    # 14 - `cloflagstuck` was taken out on 1 December 2569 by #329, which put
+    # the form in a dialog over the list. The way to another card is ยกเลิก
+    # now, which takes CloForm with the dialog, so the second card's form is a
+    # fresh mount with the flag down: the mutant survived the sweep as its
+    # table predicted, being equivalent, and its text still matches the form,
+    # so it cannot stay as a record (`anchors.py` refuses a record that
+    # applies). What it was, kept for the day a form is drawn with no cover:
+    # the way back in taken away, which is the code as it stood until the
     # evening of 30 October 2569: one card's save leaves the flag up over the
     # card a pencil has just opened, the component being re-rendered and not
     # remounted (#220). This is the mutant the full suite wrote - ten rows of
@@ -193,10 +200,10 @@ MUTANTS = {
     # and not several claims (#191). The comment above the line is left
     # standing on purpose: an anchor is built on the code a mutant breaks and
     # never on the prose beside it (#101, #121).
-    'cloflagstuck': ('clo',
-                     '    setSending(false)\n'
-                     '  }, [clo])\n',
-                     '  }, [clo])\n'),
+    # 'cloflagstuck': ('clo',
+    #                  '    setSending(false)\n'
+    #                  '  }, [clo])\n',
+    #                  '  }, [clo])\n'),
 }
 
 main(FILES, MUTANTS)

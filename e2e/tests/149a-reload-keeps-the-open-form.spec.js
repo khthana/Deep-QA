@@ -154,6 +154,19 @@ async function letGo(page, reload) {
   await page.waitForTimeout(SETTLE_MS);
 }
 
+/**
+ * #329 (1 ธ.ค. 2569): on a dialog screen the page's banner is behind the cover
+ * while the form is open, so a *said nothing* read taken then cannot fail
+ * (#340). Puts the form away and reads the banner once more.
+ */
+async function readAgainWithTheFormPutAway(page, screen, sentence, what) {
+  if (!screen.dialog) return;
+  await button(page, 'ยกเลิก').click();
+  await expect(boxOf(page, screen.field)).toBeHidden();
+  await page.waitForTimeout(SETTLE_MS);
+  expect(await page.getByText(sentence).count(), what).toBe(0);
+}
+
 for (const screen of CARD_SCREENS) {
   test.describe(`${screen.name} (${screen.file})`, () => {
     test("what was typed into another card's form survives the reload a save ends with", async ({
@@ -168,6 +181,10 @@ for (const screen of CARD_SCREENS) {
       await button(page, 'บันทึก').click();
       await write.sent;
 
+      // #329 (1 ธ.ค. 2569): on a dialog screen the cover lies over the other
+      // pencils, and ยกเลิก - which holds nothing while a save is out (#228)
+      // - is the way a person has to the same situation (#217).
+      if (screen.dialog) await button(page, 'ยกเลิก').click();
       await pencils(page).nth(1).click();
       await boxOf(page, screen.field).fill(TYPED);
 
@@ -195,6 +212,7 @@ for (const screen of CARD_SCREENS) {
 
       expect(await page.getByText(screen.saved).count(), 'the banner of the save before').toBe(0);
       expect(await boxOf(page, screen.field).isVisible(), 'the form the pencil opened').toBe(true);
+      await readAgainWithTheFormPutAway(page, screen, screen.saved, 'the banner of the save before, the form put away');
     });
 
     test('a removal whose reload a pencil overtook says nothing over the form it opened', async ({
@@ -210,6 +228,7 @@ for (const screen of CARD_SCREENS) {
 
       expect(await page.getByText(screen.removed).count(), 'the banner of the removal').toBe(0);
       expect(await boxOf(page, screen.field).isVisible(), 'the form the pencil opened').toBe(true);
+      await readAgainWithTheFormPutAway(page, screen, screen.removed, 'the banner of the removal, the form put away');
     });
 
     test('a removal nothing took the place of says what it did', async ({ page }) => {

@@ -60,6 +60,12 @@ import ContentMotionDIV from '../ContentMotionDIV'
  * keys (#227). `249a`'s fifth row reads that here - the mutant is
  * `249:cloflagstuck` - and the other four of the five are held by the ten rows
  * of `149a` and `151a` that were red the evening this landed.
+ *
+ * Dated 1 December 2569 (#329): the form is a dialog now, its cover lies over
+ * every other card's pencil and the way to another card is ยกเลิก, so the second
+ * card's form is a fresh mount. `249:cloflagstuck` survived that ticket's sweep
+ * as predicted and was taken out as equivalent; the paragraph above is the
+ * record of the day it was written.
  */
 export default function CloForm({ clo, plos, busy, onSubmit, onCancel }) {
   const [draft, setDraft] = useState(EMPTY)
@@ -72,6 +78,12 @@ export default function CloForm({ clo, plos, busy, onSubmit, onCancel }) {
     // card's save is still out and the component is re-rendered rather than
     // remounted (#220, #227). The subject changing is that arrival, so the flag
     // comes down with the draft it was raised over.
+    //
+    // Unreachable since #329 (1 December 2569): the form is a dialog whose
+    // cover lies over every other card's pencil, so the way to another card is
+    // ยกเลิก, which takes this component with the dialog - the next form is a
+    // fresh mount with the flag down. Kept, dated: what would make it reachable
+    // again is a form drawn with no cover over the list.
     setSending(false)
   }, [clo])
 
@@ -79,11 +91,9 @@ export default function CloForm({ clo, plos, busy, onSubmit, onCancel }) {
   const complete = draft.clo_number.trim() && draft.clo_detail.trim()
 
   return (
-    <ContentMotionDIV className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
-      <h2 className="text-lg font-medium text-primary">
-        {clo ? `แก้ไข ${clo.clo_number}` : 'เพิ่มผลการเรียนรู้รายวิชา'}
-      </h2>
-
+    <ContentMotionDIV>
+      {/* The box and the heading are `components/FormDialog.js`' since #329
+          (1 December 2569): the form is a dialog over the list. */}
       <form
         onSubmit={event => {
           event.preventDefault()
@@ -96,7 +106,7 @@ export default function CloForm({ clo, plos, busy, onSubmit, onCancel }) {
             plo_id: draft.plo_id === '' ? null : Number(draft.plo_id),
           }).finally(() => setSending(false))
         }}
-        className="mt-4 space-y-4"
+        className="space-y-4"
       >
         <div className="grid gap-4 sm:grid-cols-3">
           <label className="block">
