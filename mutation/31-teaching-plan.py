@@ -58,7 +58,7 @@ Killing them:
 | `wrongweek` | **แตะอะไร** route · **ทำอะไร** ประโยคด่านบอกสัปดาห์ 0 แทนเลขจริง | **แถวที่มันค้ำ · ตายที่** แถว 6 · บรรทัด 211 — แถบต้องเอ่ย "สัปดาห์ที่ 1" · **แถวอื่นที่ตายไปด้วย** ไม่มี · ที่มา `docs/acceptance/31-teaching-plan.md:176` `docs/acceptance/31-teaching-plan.md:93` |
 | `anysection` | **แตะอะไร** **`enrolment.js`** · **ทำอะไร** ทะเบียนผู้สอนหลุดจาก WHERE ของ `sectionOf` | **แถวที่มันค้ำ · ตายที่** แถว 7 · บรรทัด 230 — 404 กลายเป็น 200 · **แถวอื่นที่ตายไปด้วย** ไม่มี · ที่มา `docs/acceptance/31-teaching-plan.md:177` |
 | `swallowrefusal` | **แตะอะไร** หน้าจอ · **ทำอะไร** จอกลืนคำปฏิเสธตอนโหลด — เล็งใหม่ 22 ก.ย. 2569 เพราะ #151 ลบบรรทัด `setData(null)` ที่มันยก กวาดซ้ำแล้ว ฆ่าแถวเดิม | **แถวที่มันค้ำ · ตายที่** แถว 7 · บรรทัด 231 — แถบไม่ขึ้น · **แถวอื่นที่ตายไปด้วย** ไม่มี · ที่มา `docs/acceptance/31-teaching-plan.md:178` |
-| `saveswallows` | **แตะอะไร** หน้าจอ · **ทำอะไร** จอกลืนคำปฏิเสธตอนบันทึก | **แถวที่มันค้ำ · ตายที่** แถว 8 · บรรทัด 249 — แถบไม่ขึ้น · **แถวอื่นที่ตายไปด้วย** ไม่มี · ที่มา `docs/acceptance/31-teaching-plan.md:179` |
+| `saveswallows` | **แตะอะไร** หน้าจอ · **ทำอะไร** จอกลืนคำปฏิเสธตอนบันทึก · **เล็งใหม่ #333 (1 ธ.ค. 2569)** บรรทัดเป็น `refuse(error)` ในหน้าต่าง — ความผิดเดิม: ประโยคไม่ถึงจอ ทั้งในหน้าต่างและบนหน้า · **ยังไม่ได้กวาด** | **แถวที่มันค้ำ · ตายที่** แถว 8 · บรรทัด 249 — แถบไม่ขึ้น · **แถวอื่นที่ตายไปด้วย** ไม่มี · ที่มา `docs/acceptance/31-teaching-plan.md:179` |
 
 **กวาดซ้ำกับ `266b` 4 พ.ย. 2569 — `savenoreload` ได้หนึ่งแถวเพิ่ม** ล้ม 1 ผ่าน 9 ใน 2.1 นาที ใน
 `e2e/tests/266b-the-list-a-handler-reloads-across-a-section-jump.spec.js` แถว *บันทึก* ของ `TeachingPlan`
@@ -186,10 +186,17 @@ MUTANTS = {
                        "      if (isCurrent()) {\n"),
     # The screen swallows the refusal a failed save carries. Kills row 8 at
     # the banner with the server's own sentence in it.
+    #
+    # Re-aimed by #333 (1 December 2569), the mistake kept: the save's refusal
+    # is said through `refuse`, inside the form's dialog. Row 8 reads the
+    # sentence page-wide, so the dialog's copy is what it now finds. Applied,
+    # eslint warns once that `refuse` is unused - a warning, which
+    # `react-scripts start` compiles through. Not swept: the owner asked for
+    # no e2e run on this ticket.
     "saveswallows": ("screen",
                      "    } catch (error) {\n"
                      "      if (showing.current === sent && !error.expired)\n"
-                     "        setNotice({ error: true, message: error.message })\n"
+                     "        refuse(error)\n"
                      "    } finally {\n"
                      "      setBusy(false)",
                      "    } catch (error) {\n"

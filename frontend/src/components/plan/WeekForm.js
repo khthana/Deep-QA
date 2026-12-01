@@ -38,6 +38,12 @@ import ContentMotionDIV from '../ContentMotionDIV'
  * `clos/CloForm.js`; what holds it **here** is `149a` and `151a`, whose rows
  * for this screen were red the evening this landed and die at a `fill` rather
  * than at a claim (#139).
+ *
+ * Dated 1 December 2569 (#333): the form is a dialog now, its cover lies over
+ * every other card's pencil and the way to another card is ยกเลิก, so the second
+ * card's form is a fresh mount and the re-render described above cannot be
+ * built. No mutant aims at the effect on this form; the paragraphs above are
+ * the record of the day they were written.
  */
 export default function WeekForm({ week, busy, onSubmit, onCancel }) {
   const [draft, setDraft] = useState(EMPTY)
@@ -50,6 +56,12 @@ export default function WeekForm({ week, busy, onSubmit, onCancel }) {
     // card's save is still out and the component is re-rendered rather than
     // remounted (#220, #227). The subject changing is that arrival, so the flag
     // comes down with the draft it was raised over.
+    //
+    // Unreachable since #333 (1 December 2569): the form is a dialog whose
+    // cover lies over every other card's pencil, so the way to another card is
+    // ยกเลิก, which takes this component with the dialog - the next form is a
+    // fresh mount with the flag down. Kept, dated: what would make it reachable
+    // again is a form drawn with no cover over the list.
     setSending(false)
   }, [week])
 
@@ -57,11 +69,9 @@ export default function WeekForm({ week, busy, onSubmit, onCancel }) {
   const complete = draft.week_no.trim() && draft.title.trim()
 
   return (
-    <ContentMotionDIV className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
-      <h2 className="text-lg font-medium text-primary">
-        {week ? `แก้ไขสัปดาห์ที่ ${week.week_no}` : 'เพิ่มหัวข้อในแผนการสอน'}
-      </h2>
-
+    <ContentMotionDIV>
+      {/* The box and the heading are `components/FormDialog.js`' since #333
+          (1 December 2569): the form is a dialog over the list. */}
       <form
         onSubmit={event => {
           event.preventDefault()
@@ -73,7 +83,7 @@ export default function WeekForm({ week, busy, onSubmit, onCancel }) {
             remark: draft.remark.trim(),
           }).finally(() => setSending(false))
         }}
-        className="mt-4 space-y-4"
+        className="space-y-4"
       >
         <div className="grid gap-4 sm:grid-cols-[8rem_1fr]">
           <label className="block">
