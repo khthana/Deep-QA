@@ -93,8 +93,8 @@ baseline **29 ผ่านทั้ง 29**
 |---|---|---|
 | `clossaveanyway` | `clos` — `SAVE_READS` → `SAVE_ANYWAY` · **เล็งใหม่ #329 (1 ธ.ค. 2569)** เพิ่ม `CLOS_SAYS_OVER_READS` → `CLOS_SAYS_OVER` เพราะบรรทัดพูดเป็น updater ของ #337 ซึ่งเก็บคำปฏิเสธไว้เอง ตัวเดิมจึงรอด — ความผิดเดิม | แถวที่ใบรับงานบอกว่ามันค้ำไว้ *a save whose reload is refused says the refusal and not that it saved* · ที่มา `docs/acceptance/27-course-learning-outcomes.md:596` |
 | `closremovalanyway` | `clos` — `REMOVE_READS` → `REMOVE_ANYWAY` | แถวที่ใบรับงานบอกว่ามันค้ำไว้ *a removal whose reload is refused says the refusal and not that it removed* · ที่มา `docs/acceptance/27-course-learning-outcomes.md:597` |
-| `criteriasaveanyway` | `criteria` — `SAVE_READS` → `SAVE_ANYWAY` | แถวที่ใบรับงานบอกว่ามันค้ำไว้ *a save whose reload is refused says the refusal and not that it saved* · ที่มา `docs/acceptance/29-achievement-criteria.md:454` |
-| `criteriaremovalanyway` | `criteria` — `REMOVE_READS` → `REMOVE_ANYWAY` | แถวที่ใบรับงานบอกว่ามันค้ำไว้ *a removal whose reload is refused says the refusal and not that it removed* · ที่มา `docs/acceptance/29-achievement-criteria.md:455` |
+| `criteriasaveanyway` | `criteria` — `SAVE_READS` → `SAVE_ANYWAY` · **เล็งใหม่ #331 (1 ธ.ค. 2569)** เพิ่ม `CLOS_SAYS_OVER_READS` → `CLOS_SAYS_OVER` ด้วยเหตุของ `behaviorssaveanyway` — ความผิดเดิม · **ยังไม่ได้กวาด** ทั้งตัวเดิมและตัวใหม่ (เจ้าของงานสั่งไม่รัน e2e ในตั๋วนี้) | แถวที่ใบรับงานบอกว่ามันค้ำไว้ *a save whose reload is refused says the refusal and not that it saved* · ที่มา `docs/acceptance/29-achievement-criteria.md:465` (เดิม `:454` ซึ่งเลื่อนไปก่อน #331 — แก้ 1 ธ.ค. 2569) |
+| `criteriaremovalanyway` | `criteria` — `REMOVE_READS` → `REMOVE_ANYWAY` | แถวที่ใบรับงานบอกว่ามันค้ำไว้ *a removal whose reload is refused says the refusal and not that it removed* · ที่มา `docs/acceptance/29-achievement-criteria.md:466` (เดิม `:455` ซึ่งเลื่อนไปก่อน #331 — แก้ 1 ธ.ค. 2569) |
 | `behaviorssaveanyway` | `behaviors` — `SAVE_READS` → `SAVE_ANYWAY` · **เล็งใหม่ #330 (1 ธ.ค. 2569)** ก่อนกวาด เพิ่ม `CLOS_SAYS_OVER_READS` → `CLOS_SAYS_OVER` ด้วยเหตุของ `clossaveanyway` — ความผิดเดิม · ตัวเดิมรันครั้งเดียวที่ `152a` แล้ว **รอด** (ผ่าน 2) | แถวที่ใบรับงานบอกว่ามันค้ำไว้ *a save whose reload is refused says the refusal and not that it saved* · ที่มา `docs/acceptance/28-measurable-behaviors.md:469` (เดิม `:454` ซึ่งเลื่อนไปก่อน #330 — แก้ 1 ธ.ค. 2569) |
 | `behaviorsremovalanyway` | `behaviors` — `REMOVE_READS` → `REMOVE_ANYWAY` | แถวที่ใบรับงานบอกว่ามันค้ำไว้ *a removal whose reload is refused says the refusal and not that it removed* · ที่มา `docs/acceptance/28-measurable-behaviors.md:455` |
 | `plansaveanyway` | `plan` — `SAVE_READS` → `SAVE_ANYWAY` | แถวที่ใบรับงานบอกว่ามันค้ำไว้ *a save whose reload is refused says the refusal and not that it saved* · ที่มา `docs/acceptance/31-teaching-plan.md:457` |
@@ -203,7 +203,11 @@ MUTANTS = {
     'clossaveanyway': [('clos', SAVE_READS, SAVE_ANYWAY),
                        ('clos', CLOS_SAYS_OVER_READS, CLOS_SAYS_OVER)],
     'closremovalanyway': ('clos', REMOVE_READS, REMOVE_ANYWAY),
-    'criteriasaveanyway': ('criteria', SAVE_READS, SAVE_ANYWAY),
+    # #331 (1 ธ.ค. 2569): re-aimed as behaviorssaveanyway was by #330 - the
+    # save's line is #337's updater, which holds the refusal itself (#97).
+    # Not swept: the owner asked for no e2e run on this ticket.
+    'criteriasaveanyway': [('criteria', SAVE_READS, SAVE_ANYWAY),
+                           ('criteria', CLOS_SAYS_OVER_READS, CLOS_SAYS_OVER)],
     'criteriaremovalanyway': ('criteria', REMOVE_READS, REMOVE_ANYWAY),
     # Re-aimed by #330 (1 December 2569) before its sweep, for #329's reason
     # above: the save's line is #337's updater on this screen too.

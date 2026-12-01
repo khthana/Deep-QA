@@ -507,6 +507,9 @@ const CARD_SCREENS = [
   {
     name: 'เกณฑ์การบรรลุผล',
     file: 'AchievementCriteria.js',
+    // #331 (1 ธ.ค. 2569): the form is a dialog over the cards, as on
+    // ผลการเรียนรู้รายวิชา since #329 - the reasons are on that entry.
+    dialog: true,
     open: async (page) => {
       const [sectionId] = await criteria.mySectionIds(page);
       const [clo] = await criteria.myClos(page, sectionId);

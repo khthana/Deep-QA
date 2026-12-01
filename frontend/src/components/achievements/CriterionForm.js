@@ -43,6 +43,12 @@ import ContentMotionDIV from '../ContentMotionDIV'
  * than at a claim (#139).
  * `components/rubrics/CriterionForm.js` is a different component with the same
  * name and had its own flag from #242.
+ *
+ * Dated 1 December 2569 (#331): the form is a dialog now, its cover lies over
+ * every other card's pencil and the way to another card is ยกเลิก, so the second
+ * card's form is a fresh mount and the re-render described above cannot be
+ * built. No mutant aims at the effect on this form; the paragraphs above are
+ * the record of the day they were written.
  */
 
 /** The four bands of migration 0002's CHECK, best first. */
@@ -59,6 +65,12 @@ export default function CriterionForm({ criterion, busy, onSubmit, onCancel }) {
     // card's save is still out and the component is re-rendered rather than
     // remounted (#220, #227). The subject changing is that arrival, so the flag
     // comes down with the draft it was raised over.
+    //
+    // Unreachable since #331 (1 December 2569): the form is a dialog whose
+    // cover lies over every other card's pencil, so the way to another card is
+    // ยกเลิก, which takes this component with the dialog - the next form is a
+    // fresh mount with the flag down. Kept, dated: what would make it reachable
+    // again is a form drawn with no cover over the list.
     setSending(false)
   }, [criterion])
 
@@ -67,13 +79,9 @@ export default function CriterionForm({ criterion, busy, onSubmit, onCancel }) {
   const complete = draft.achievement_level && draft.criteria_detail.trim()
 
   return (
-    <ContentMotionDIV className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
-      <h2 className="text-lg font-medium text-primary">
-        {criterion
-          ? `แก้ไขเกณฑ์การบรรลุผลข้อ ${criterion.criteria_no}`
-          : 'เพิ่มเกณฑ์การบรรลุผล'}
-      </h2>
-
+    <ContentMotionDIV>
+      {/* The box and the heading are `components/FormDialog.js`' since #331
+          (1 December 2569): the form is a dialog over the list. */}
       <form
         onSubmit={event => {
           event.preventDefault()
@@ -84,7 +92,7 @@ export default function CriterionForm({ criterion, busy, onSubmit, onCancel }) {
             criteria_description: draft.criteria_description.trim(),
           }).finally(() => setSending(false))
         }}
-        className="mt-4 space-y-4"
+        className="space-y-4"
       >
         <label className="block sm:max-w-xs">
           <span className="mb-1 block text-sm text-gray-500">
