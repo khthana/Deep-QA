@@ -64,6 +64,13 @@ import { useState } from 'react'
  * The boxes are seeded once, when the form mounts. That is right only because
  * the page gives each file its own form with a `key`; a form handed a second
  * file without one kept the first file's values (#147).
+ *
+ * Dated 1 December 2569 (#334): the form is a dialog now, its cover lies over
+ * every other file's pencil and the way to another file is ยกเลิก, so every
+ * opening is a fresh mount and the second file this paragraph and the one on
+ * `sending` above describe can no longer be handed to a form that is up. The
+ * paragraphs are the record of the day they were written; `147a`'s rows go
+ * through ยกเลิก now and say what that leaves them proving.
  */
 export default function EvidenceForm({ evidence, types, maxBytes, busy, onSubmit, onCancel }) {
   const editing = Boolean(evidence)
@@ -81,10 +88,9 @@ export default function EvidenceForm({ evidence, types, maxBytes, busy, onSubmit
   const megabytes = Math.floor(maxBytes / (1024 * 1024))
 
   return (
-    <form
-      onSubmit={submit}
-      className="space-y-4 rounded-xl border border-gray-200 bg-white p-4 shadow-sm"
-    >
+    // The box is `components/FormDialog.js`' since #334 (1 December 2569): the
+    // form is a dialog over the list.
+    <form onSubmit={submit} className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block text-sm">
           <span className="text-slate-600">ประเภทหลักฐาน</span>

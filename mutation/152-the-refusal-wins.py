@@ -101,8 +101,8 @@ baseline **29 ผ่านทั้ง 29**
 | `planremovalanyway` | `plan` — `REMOVE_READS` → `REMOVE_ANYWAY` | แถวที่ใบรับงานบอกว่ามันค้ำไว้ *a removal whose reload is refused says the refusal and not that it removed* · ที่มา `docs/acceptance/31-teaching-plan.md:467` (เดิม `:458` ซึ่งเลื่อนไปก่อน #333 — แก้ 1 ธ.ค. 2569) |
 | `activitiessaveanyway` | `activities` — `SAVE_READS` → `SAVE_ANYWAY` · **เล็งใหม่ #332 (1 ธ.ค. 2569)** เพิ่ม `CLOS_SAYS_OVER_READS` → `CLOS_SAYS_OVER` ด้วยเหตุของ `behaviorssaveanyway` — ความผิดเดิม · **ยังไม่ได้กวาด** ทั้งตัวเดิมและตัวใหม่ (เจ้าของงานสั่งไม่รัน e2e ในตั๋วนี้) | แถวที่ใบรับงานบอกว่ามันค้ำไว้ *a save whose reload is refused says the refusal and not that it saved* · ที่มา `docs/acceptance/33-activity-editor.md:458` |
 | `activitiesremovalanyway` | `activities` — `REMOVE_READS` → `REMOVE_ANYWAY` | แถวที่ใบรับงานบอกว่ามันค้ำไว้ *a removal whose reload is refused says the refusal and not that it removed* · ที่มา `docs/acceptance/33-activity-editor.md:459` |
-| `evidencesaveanyway` | `evidence` — `SAVE_READS` → `SAVE_ANYWAY` | แถวที่ใบรับงานบอกว่ามันค้ำไว้ *a save whose reload is refused says the refusal and not that it saved* · ที่มา `docs/acceptance/35-assessment-evidence.md:475` |
-| `evidenceremovalanyway` | `evidence` — `REMOVE_READS` → `REMOVE_ANYWAY` | แถวที่ใบรับงานบอกว่ามันค้ำไว้ *a removal whose reload is refused says the refusal and not that it removed* · ที่มา `docs/acceptance/35-assessment-evidence.md:476` |
+| `evidencesaveanyway` | `evidence` — `SAVE_READS` → `SAVE_ANYWAY` · **เล็งใหม่ #334 (1 ธ.ค. 2569)** เพิ่ม `CLOS_SAYS_OVER_READS` → `CLOS_SAYS_OVER` ด้วยเหตุของ `behaviorssaveanyway` — ความผิดเดิม · **ยังไม่ได้กวาด** ทั้งตัวเดิมและตัวใหม่ (เจ้าของงานสั่งไม่รัน e2e ในตั๋วนี้) | แถวที่ใบรับงานบอกว่ามันค้ำไว้ *a save whose reload is refused says the refusal and not that it saved* · ที่มา `docs/acceptance/35-assessment-evidence.md:486` (เดิม `:475` ซึ่งเลื่อนไปก่อน #334 — แก้ 1 ธ.ค. 2569) |
+| `evidenceremovalanyway` | `evidence` — `REMOVE_READS` → `REMOVE_ANYWAY` | แถวที่ใบรับงานบอกว่ามันค้ำไว้ *a removal whose reload is refused says the refusal and not that it removed* · ที่มา `docs/acceptance/35-assessment-evidence.md:487` (เดิม `:476` ซึ่งเลื่อนไปก่อน #334 — แก้ 1 ธ.ค. 2569) |
 | `improvementsaveanyway` | `improvement` — `SAVE_READS` → `SAVE_ANYWAY` | แถวที่ใบรับงานบอกว่ามันค้ำไว้ *a save whose reload is refused says the refusal and not that it saved* · ที่มา `docs/acceptance/41-continuous-improvement-plan.md:613` |
 | `improvementremovalanyway` | `improvement` — `REMOVE_READS` → `REMOVE_ANYWAY` | แถวที่ใบรับงานบอกว่ามันค้ำไว้ *a removal whose reload is refused says the refusal and not that it removed* · ที่มา `docs/acceptance/41-continuous-improvement-plan.md:614` |
 | `weightssaveanyway` | `weights` — `WEIGHTS_READS` → `WEIGHTS_ANYWAY` | แถวที่ใบรับงานบอกว่ามันค้ำไว้ *a save whose reload is refused says the refusal and not that it saved* · ที่มา `docs/acceptance/30-weighting-scheme.md:429` |
@@ -226,7 +226,11 @@ MUTANTS = {
     'activitiessaveanyway': [('activities', SAVE_READS, SAVE_ANYWAY),
                              ('activities', CLOS_SAYS_OVER_READS, CLOS_SAYS_OVER)],
     'activitiesremovalanyway': ('activities', REMOVE_READS, REMOVE_ANYWAY),
-    'evidencesaveanyway': ('evidence', SAVE_READS, SAVE_ANYWAY),
+    # #334 (1 ธ.ค. 2569): re-aimed as plansaveanyway was by #333 - the
+    # save's line is #337's updater, which holds the refusal itself (#97).
+    # Not swept: the owner asked for no e2e run on this ticket.
+    'evidencesaveanyway': [('evidence', SAVE_READS, SAVE_ANYWAY),
+                           ('evidence', CLOS_SAYS_OVER_READS, CLOS_SAYS_OVER)],
     'evidenceremovalanyway': ('evidence', REMOVE_READS, REMOVE_ANYWAY),
     'improvementsaveanyway': ('improvement', SAVE_READS, SAVE_ANYWAY),
     'improvementremovalanyway': ('improvement', REMOVE_READS, REMOVE_ANYWAY),

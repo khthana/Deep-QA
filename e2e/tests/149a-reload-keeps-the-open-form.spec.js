@@ -248,12 +248,30 @@ for (const screen of CARD_SCREENS) {
  * (`activity_evidence` is deliberately not seeded) and one form per file, which
  * seeds when it mounts (#147 — `147a` holds that); the box a row types into here
  * is the one field that is typed rather than chosen.
+ *
+ * #334 (1 ธ.ค. 2569): the form is a dialog now, so the cover lies over the
+ * other file's pencil and the banner is behind it while a form is up - the
+ * card screens' two changes of #329, made here by hand because this screen is
+ * not one of `CARD_SCREENS`.
  */
 test.describe('หลักฐานการประเมิน (ActivityEvidence.js)', () => {
   const describedAs = (page) => page.getByLabel('คำอธิบาย', { exact: true });
   const pencilOf = (page, name) =>
     page.getByRole('button', { name: `แก้ไขหลักฐาน ${name}`, exact: true });
   const binOf = (page, name) => page.getByRole('button', { name: `ลบหลักฐาน ${name}`, exact: true });
+
+  /** #334: ยกเลิก, and the dialog gone. */
+  async function putAway(page) {
+    await button(page, 'ยกเลิก').click();
+    await expect(describedAs(page)).toBeHidden();
+  }
+
+  /** #334: a *said nothing* read taken under the cover cannot fail (#340). */
+  async function readAgainWithTheFormPutAway(page, sentence, what) {
+    await putAway(page);
+    await page.waitForTimeout(SETTLE_MS);
+    expect(await page.getByText(sentence).count(), what).toBe(0);
+  }
 
   /** The Activity `teacher.one@` can attach to. */
   async function shelf() {
@@ -294,6 +312,9 @@ test.describe('หลักฐานการประเมิน (ActivityEvid
     await button(page, 'บันทึก').click();
     await write.sent;
 
+    // #334: ยกเลิก holds nothing while a save is out (#228), and it is the
+    // way past the cover a person has (#217).
+    await putAway(page);
     await pencilOf(page, second).click();
     await describedAs(page).fill(TYPED);
 
@@ -329,6 +350,11 @@ test.describe('หลักฐานการประเมิน (ActivityEvid
       'the banner of the save before',
     ).toBe(0);
     expect(await describedAs(page).isVisible(), 'the form the pencil opened').toBe(true);
+    await readAgainWithTheFormPutAway(
+      page,
+      'บันทึกหลักฐานการประเมินแล้ว',
+      'the banner of the save before, with the form put away',
+    );
   });
 
   test('a removal whose reload a pencil overtook says nothing over the form it opened', async ({
@@ -352,6 +378,11 @@ test.describe('หลักฐานการประเมิน (ActivityEvid
       'the banner of the removal',
     ).toBe(0);
     expect(await describedAs(page).isVisible(), 'the form the pencil opened').toBe(true);
+    await readAgainWithTheFormPutAway(
+      page,
+      'ลบหลักฐานการประเมินแล้ว',
+      'the banner of the removal, with the form put away',
+    );
   });
 
   test('a removal nothing took the place of says what it did', async ({ page }) => {

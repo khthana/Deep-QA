@@ -41,6 +41,11 @@ const evidenceLink = (page, activityName) =>
  *
  * The bytes and the name are given separately on purpose: the rows that matter
  * most send bytes that disagree with the name.
+ *
+ * #334 (1 ธ.ค. 2569): the form is a dialog over the list, and the add button
+ * stays drawn under its cover, so the opener and the submit - which carry the
+ * same words - are both on the page while the form is up. The submit is the
+ * one inside the dialog.
  */
 async function attach(page, { bytes, name, type, description }) {
   await page.getByRole('button', { name: 'แนบหลักฐาน', exact: true }).click();
@@ -51,7 +56,7 @@ async function attach(page, { bytes, name, type, description }) {
     mimeType: 'application/pdf',
     buffer: bytes,
   });
-  await page.getByRole('button', { name: 'แนบหลักฐาน', exact: true }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'แนบหลักฐาน', exact: true }).click();
 }
 
 /** One row, addressed the way a reader would name it. */

@@ -38,6 +38,18 @@ const { PDF_BYTES, attach, evidencePath } = require('../support/evidence-screen'
  * not a wait (#139). The file box has no retrying matcher for its files and is
  * read once, after the second form's description has arrived.
  *
+ * ## Since #334 (1 ธ.ค. 2569) every row goes through ยกเลิก
+ *
+ * The form is a dialog now and its cover lies over every other file's pencil,
+ * so no row can press one with a form up: each presses ยกเลิก first, the way a
+ * person has (#217). That makes every opening a fresh mount whatever its
+ * `key`, so the situation #147 was about - a form that is up being handed a
+ * second file - cannot be built here any more. The rows stay as nets for the
+ * day a form is drawn with no cover over the list again; what they still
+ * prove, and which of `mutation/147`'s mutants that leaves standing, is on
+ * `docs/acceptance/334-evidence-form-dialog.md`, as a prediction until the
+ * file is swept.
+ *
  * ## What this file writes
  *
  * Its own files on the shelf of `teacher.one@`'s first Activity, one or two per
@@ -65,6 +77,12 @@ const typeOf = (page) => page.getByLabel('ประเภทหลักฐา�
 const fileBox = (page) => page.locator('form input[type="file"]');
 const pencilOf = (page, name) =>
   page.getByRole('button', { name: `แก้ไขหลักฐาน ${name}`, exact: true });
+
+/** #334: ยกเลิก, and the dialog gone - the way to another file's pencil. */
+async function putAway(page) {
+  await page.getByRole('button', { name: 'ยกเลิก', exact: true }).click();
+  await expect(describedAs(page)).toBeHidden();
+}
 
 /** The Activity `teacher.one@` can attach to. */
 async function shelf() {
@@ -107,6 +125,7 @@ test("another file's pencil puts that file's type and description in the form", 
   await pencilOf(page, first.name).click();
   await expect(describedAs(page)).toHaveValue(first.description);
 
+  await putAway(page);
   await pencilOf(page, second.name).click();
   await expect(describedAs(page), "the second file's description").toHaveValue(second.description);
   await expect(typeOf(page), "the second file's type").toHaveValue(second.type);
@@ -119,6 +138,7 @@ test('what was typed for one file does not go with the pencil to another', async
   await pencilOf(page, first.name).click();
   await describedAs(page).fill(TYPED);
 
+  await putAway(page);
   await pencilOf(page, second.name).click();
   await expect(describedAs(page), "the second file's description").toHaveValue(second.description);
 });
@@ -134,6 +154,7 @@ test('a file chosen for one file is not carried to another', async ({ page }) =>
     buffer: PDF_BYTES,
   });
 
+  await putAway(page);
   await pencilOf(page, second.name).click();
   // The settle point, not this row's claim: until the second file's
   // description is in the box, the box being read may still be the first form.
@@ -154,6 +175,7 @@ test("the attach form's draft does not go to the file a pencil opens", async ({ 
   await typeOf(page).selectOption('poor');
   await describedAs(page).fill(TYPED);
 
+  await putAway(page);
   await pencilOf(page, first.name).click();
   await expect(describedAs(page), "the file's description").toHaveValue(first.description);
   await expect(typeOf(page), "the file's type").toHaveValue(first.type);
@@ -165,6 +187,7 @@ test('บันทึก after another pencil writes that file with its own valu
 
   await pencilOf(page, first.name).click();
   await expect(describedAs(page)).toHaveValue(first.description);
+  await putAway(page);
   await pencilOf(page, second.name).click();
 
   const saved = page.waitForResponse(

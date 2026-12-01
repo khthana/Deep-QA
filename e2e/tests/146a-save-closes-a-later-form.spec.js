@@ -722,6 +722,13 @@ for (const screen of CARD_SCREENS) {
  * The two files are attached by the rows themselves: `activity_evidence` is
  * deliberately not seeded, and a row that holds a defect builds its situation
  * (#129). `hold()` takes them out again, the shelf and the disk both.
+ *
+ * **Dated 1 ธ.ค. 2569 (#334).** The form is a dialog now and its cover lies
+ * over the other file's pencil, so the rows press ยกเลิก first - it holds
+ * nothing while a save is out (#228), and it is the way a person has to the
+ * same situation (#217) - and read the banner again with the form put away,
+ * since it is behind the cover while the form is up (#340). *Still the one
+ * they press* above is what this paragraph dates.
  */
 test.describe('หลักฐานการประเมิน (ActivityEvidence.js)', () => {
   /** What is written in the form now — the one field that names which file it is about. */
@@ -729,6 +736,12 @@ test.describe('หลักฐานการประเมิน (ActivityEvid
 
   const pencilOf = (page, name) =>
     page.getByRole('button', { name: `แก้ไขหลักฐาน ${name}`, exact: true });
+
+  /** #334: ยกเลิก, and the dialog gone - the way past its cover. */
+  async function putAway(page) {
+    await button(page, 'ยกเลิก').click();
+    await expect(describedAs(page)).toBeHidden();
+  }
 
   /** The Activity `teacher.one@` can attach to, and the shelf it hangs on. */
   async function shelf() {
@@ -774,6 +787,7 @@ test.describe('หลักฐานการประเมิน (ActivityEvid
     await button(page, 'บันทึก').click();
     await write.sent;
 
+    await putAway(page);
     await pencilOf(page, second).click();
 
     const reloaded = waitForReload(page, EVIDENCE_LIST);
@@ -794,6 +808,14 @@ test.describe('หลักฐานการประเมิน (ActivityEvid
       await page.getByText('บันทึกหลักฐานการประเมินแล้ว').count(),
       "the first save's banner",
     ).toBe(0);
+    // #334: the banner is behind the dialog's cover while the form is open,
+    // so it is read again with the form put away (#340).
+    await putAway(page);
+    await page.waitForTimeout(SETTLE_MS);
+    expect(
+      await page.getByText('บันทึกหลักฐานการประเมินแล้ว').count(),
+      "the first save's banner with the form put away",
+    ).toBe(0);
   });
 
   test('a save refused after the screen moved on says nothing over the new form', async ({ page }) => {
@@ -805,6 +827,7 @@ test.describe('หลักฐานการประเมิน (ActivityEvid
     await button(page, 'บันทึก').click();
     await write.sent;
 
+    await putAway(page);
     await pencilOf(page, second).click();
     await describedAs(page).fill(TYPED);
 
@@ -815,6 +838,13 @@ test.describe('หลักฐานการประเมิน (ActivityEvid
     expect(await page.getByText(REFUSED).count(), 'the overtaken refusal').toBe(0);
     expect(await describedAs(page).isVisible(), "the second file's form").toBe(true);
     expect(await describedAs(page).inputValue()).toBe(TYPED);
+    // #334: read again with the form put away, as above.
+    await putAway(page);
+    await page.waitForTimeout(SETTLE_MS);
+    expect(
+      await page.getByText(REFUSED).count(),
+      'the overtaken refusal with the form put away',
+    ).toBe(0);
   });
 });
 

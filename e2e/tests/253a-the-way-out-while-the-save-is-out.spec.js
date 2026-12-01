@@ -202,6 +202,10 @@ async function shelf() {
  * the screen at a time — the form is drawn *in place of* the button that opens
  * it — so both presses read the same way and the field between them is what
  * says which was which.
+ *
+ * **Dated 1 ธ.ค. 2569 (#334).** The form is a dialog now and the opener stays
+ * drawn under its cover, so both are on the page while the form is up: the
+ * second press is scoped to the dialog.
  */
 async function attachAndHold(page, answer) {
   const activity = await shelf();
@@ -216,7 +220,7 @@ async function attachAndHold(page, answer) {
   });
 
   const write = await gate(page, EVIDENCE, isWrite, answer);
-  await button(page, 'แนบหลักฐาน').click();
+  await button(page.getByRole('dialog'), 'แนบหลักฐาน').click();
   await write.sent;
   return write;
 }

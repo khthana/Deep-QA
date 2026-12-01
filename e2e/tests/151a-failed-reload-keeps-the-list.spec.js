@@ -181,13 +181,22 @@ test.describe('หลักฐานการประเมิน (ActivityEvid
     await button(page, 'บันทึก').click();
     await gates.write.sent;
 
+    // #334 (1 ธ.ค. 2569): the form is a dialog, its cover lies over the other
+    // file's pencil, and ยกเลิก - free while a save is out (#228) - is the way in.
+    await button(page, 'ยกเลิก').click();
+    await expect(describedAs(page)).toBeHidden();
     await pencilOf(page, second).click();
     await describedAs(page).fill(TYPED);
     await refuseTheReload(page, gates);
 
-    await refusalShown(page);
+    // The refusal is held behind the cover until the form is put away (#307),
+    // so the form is read first and the refusal after - the card screens'
+    // order since #329.
     expect(await describedAs(page).isVisible(), "the second file's form").toBe(true);
     expect(await describedAs(page).inputValue(), 'what was typed').toBe(TYPED);
+    await button(page, 'ยกเลิก').click();
+    await expect(describedAs(page)).toBeHidden();
+    await refusalShown(page);
   });
 
   test('a reload that fails keeps the list it last drew', async ({ page }) => {

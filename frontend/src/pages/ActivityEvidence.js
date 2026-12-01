@@ -5,6 +5,7 @@ import { HiOutlineArrowLeft } from 'react-icons/hi2'
 import ConfirmDialog from '../components/ConfirmDialog'
 import ContentMotionDIV from '../components/ContentMotionDIV'
 import EvidenceForm from '../components/evidence/EvidenceForm'
+import FormDialog from '../components/FormDialog'
 import Notice from '../components/Notice'
 import PageHeader from '../components/PageHeader'
 import {
@@ -53,7 +54,21 @@ export default function ActivityEvidence() {
   const [notice, setNotice] = useState(null)
   const [busy, setBusy] = useState(false)
   const [editing, setEditing] = useState(null)
+  /**
+   * The save's own refusal, drawn inside the form's dialog - #334, in #319's
+   * shape (`Departments.js` carries the reasons). Every other sentence that
+   * lands while the dialog is open goes to `notice`, which is not drawn until
+   * it closes. Cleared by the effect beside `formShown` when the dialog goes.
+   */
+  const [refused, setRefused] = useState(null)
   const [removing, setRemoving] = useState(null)
+  /**
+   * Which opening of the form has its own save out - the owner's answer of
+   * 28 November 2569 (#336): Escape is inert only while *this* dialog's save
+   * is out. Holds the `showing` opening the save was sent from, so it is a
+   * key and not a flag (#185, #249). `Departments.js` carries the reasons.
+   */
+  const [savingOf, setSavingOf] = useState(null)
 
   // #133 - what is drawn is the answer to the request the screen still wants.
   // Both parameters come from `useParams`, and the way back to another
@@ -139,12 +154,39 @@ export default function ActivityEvidence() {
    * save was sent; a removal asks the same of its own banner. The rows are in
    * `149a-reload-keeps-the-open-form.spec.js`.
    * `Departments.js` carries the reasons.
+   *
+   * **Dated 1 December 2569 (#334).** The form is a dialog now and its cover
+   * lies over every other file's pencil, so *another file's pencil replaces
+   * the form* above is no longer a way in: a person reaches another file's
+   * form by ยกเลิก first, which holds nothing while a save is out (#228), and
+   * the rows that pressed the pencil straight away go through it now (#217).
    */
   const showing = useRef(null)
+
+  // Whether the form's dialog is up, for `refuse` - #334. This screen never
+  // had #246's hold (its save closes the form before the reload, and the
+  // sentence follows the reload), so this ref has one reader. The dialog's
+  // own refusal goes with the dialog (#307's shape).
+  const formShown = useRef(false)
+  useEffect(() => {
+    formShown.current = Boolean(editing)
+    if (!editing) setRefused(null)
+  }, [editing])
+
+  // The save's refusal, said in the dialog while it is open and on the page
+  // once it has gone - a refusal that arrives after ยกเลิก is still owed to
+  // the person (#146, #253). #334, `Departments.js`' `refuse`; the caller has
+  // already asked whether the session expired.
+  const refuse = error => {
+    const said = { error: true, message: error.message }
+    if (formShown.current) setRefused(said)
+    else setNotice(said)
+  }
 
   const save = async draft => {
     const sent = showing.current
     setBusy(true)
+    setSavingOf(sent)
     setNotice(null)
     try {
       if (editing === 'new') await uploadEvidence(sectionId, activityId, draft)
@@ -156,12 +198,19 @@ export default function ActivityEvidence() {
       const drawing = onScreen.current
       const reloaded = await drawing(() => onScreen.current === drawing)
       if (reloaded && showing.current === sent)
-        setNotice({ error: false, message: 'บันทึกหลักฐานการประเมินแล้ว' })
+        // #337 (29 November 2569): a refusal that landed while the dialog
+        // was up - a removal sent after ยกเลิก while this save was out - is
+        // not written over by this save's sentence. Below the `if` so the
+        // block the mutants quote stays whole (#189).
+        setNotice(shown =>
+          shown?.error ? shown : { error: false, message: 'บันทึกหลักฐานการประเมินแล้ว' },
+        )
     } catch (error) {
       if (showing.current === sent && !error.expired)
-        setNotice({ error: true, message: error.message })
+        refuse(error)
     } finally {
       setBusy(false)
+      setSavingOf(of => (of === sent ? null : of))
     }
   }
 
@@ -201,7 +250,10 @@ export default function ActivityEvidence() {
 
   return (
     <ContentMotionDIV className={`space-y-4 ${CARD}`}>
-      <Notice notice={notice} />
+      {/* #334: while the form's dialog is open this is behind its cover, so
+          the dialog draws its own save's refusal and what lands here
+          meanwhile is read once it closes - #307's answer on `Users.js`. */}
+      {!editing && <Notice notice={notice} />}
 
       {loading && !data && <p className="text-sm text-slate-500">กำลังโหลดข้อมูล…</p>}
 
@@ -225,25 +277,43 @@ export default function ActivityEvidence() {
             </p>
           </div>
 
-          {/* Not drawn while a form is open (#315): the form opens where the
-              button used to be, and the dialog tickets (#319-#334) revisit it. */}
-          {!editing && (
-            <PageHeader
-              addLabel="แนบหลักฐาน"
-              onAdd={() => {
-                showing.current = {}
-                setEditing('new')
-              }}
-            />
-          )}
+          {/* From #315 to #334 (1 December 2569) this was not drawn while a
+              form was open, the form opening where the button had been. The
+              form is a dialog over the list now, and the button stays under
+              its cover so the focus has somewhere to go back to. Its words
+              are the form's submit's too, so a row presses the submit inside
+              the dialog (`e2e/support/evidence-screen.js`' `attach`). */}
+          <PageHeader
+            addLabel="แนบหลักฐาน"
+            onAdd={() => {
+              showing.current = {}
+              setEditing('new')
+            }}
+          />
 
+          {/* #334, `docs/ui-consistency.md` rule 8 (27 November 2569): the form
+              is a dialog over the list, and no longer drawn above it. */}
           {editing && (
-            // One form per file. The form seeds its boxes when it mounts, and
-            // without the key another file's pencil handed it a new file and
-            // left the first one's values standing - บันทึก then wrote them
-            // onto the second (#147). A key rather than an effect because the
-            // file box is a DOM input no state can empty: an effect would clear
-            // `file` and leave the chosen name drawn in the box.
+            <FormDialog
+              title={
+                editing === 'new' ? 'แนบหลักฐานการประเมิน' : `แก้ไข ${editing.file_name}`
+              }
+              notice={refused}
+              saving={savingOf !== null && savingOf === showing.current}
+              onCancel={() => setEditing(null)}
+            >
+            {/* One form per file. The form seeds its boxes when it mounts, and
+                without the key another file's pencil handed it a new file and
+                left the first one's values standing - บันทึก then wrote them
+                onto the second (#147). A key rather than an effect because the
+                file box is a DOM input no state can empty: an effect would
+                clear `file` and leave the chosen name drawn in the box.
+
+                Unreachable since #334 (1 December 2569): the cover lies over
+                every other file's pencil, so the way to another file is
+                ยกเลิก, which takes this form with the dialog - the next one is
+                a fresh mount whatever its key. Kept, dated: what would make it
+                reachable again is a form drawn with no cover over the list. */}
             <EvidenceForm
               key={editing === 'new' ? 'new' : editing.evidence_id}
               evidence={editing === 'new' ? null : editing}
@@ -257,6 +327,7 @@ export default function ActivityEvidence() {
                 setEditing(null)
               }}
             />
+            </FormDialog>
           )}
 
           {data.evidence.length === 0 && (
