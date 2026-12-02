@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { HiOutlineArrowLeft } from 'react-icons/hi2'
 
+import { BackArrow, BACK_BUTTON } from '../components/BackButton'
 import CriterionForm from '../components/achievements/CriterionForm'
 import ConfirmDialog from '../components/ConfirmDialog'
 import ContentMotionDIV from '../components/ContentMotionDIV'
@@ -231,9 +231,10 @@ export default function AchievementCriteria() {
           <div>
             <Link
               to={`/teacher/teacherDashboard/${sectionId}/courseOutcomes`}
-              className="inline-flex items-center gap-1 text-sm text-primary hover:underline"
+              // #344 - `docs/ui-consistency.md` rule 9 (owner's answer on #335)
+              className={BACK_BUTTON}
             >
-              <HiOutlineArrowLeft className="h-4 w-4" />
+              <BackArrow />
               ผลการเรียนรู้รายวิชา
             </Link>
             <p className="mt-3 text-xs font-medium text-slate-400">
