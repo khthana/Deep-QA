@@ -10,6 +10,7 @@ import { semesterLabel } from '../components/offerings/terms'
 import { useScreenGeneration } from '../context/ScreenGeneration'
 import { PiBooksFill } from 'react-icons/pi'
 import ContentTitle, { CARD } from '../components/ContentTitle'
+import { EMPTY_BOX } from '../lib/emptyBox'
 
 /** The delivered screen's title icon (#309). */
 const TITLE_ICON = PiBooksFill
@@ -146,7 +147,7 @@ export default function TeacherDashboard() {
       {loading && <p className="text-sm text-slate-500">กำลังโหลดข้อมูล…</p>}
 
       {!loading && sections.length === 0 && (
-        <div className="rounded-xl border border-slate-100 bg-white p-8 text-center">
+        <div className={EMPTY_BOX}>
           <p className="text-base font-medium text-primary">
             ยังไม่มีกลุ่มเรียนที่ได้รับมอบหมายใน{termLabel}
           </p>

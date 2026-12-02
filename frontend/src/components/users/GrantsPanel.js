@@ -11,6 +11,7 @@ import { grantScope, kindWord } from './scopeLabel'
 import { roleName } from '../MapRole'
 import { useAuth } from '../../context/AuthContext'
 import { grantRole, listGrants, revokeGrant } from '../../api/users'
+import { EMPTY_BOX } from '../../lib/emptyBox'
 
 /**
  * The roles one person holds, and the adding and revoking of them — #12.
@@ -247,7 +248,7 @@ export default function GrantsPanel({ user, onError, adding = false, onAddClosed
       )}
 
       {grants.length === 0 ? (
-        <p className="px-4 py-6 text-center text-slate-500">บัญชีนี้ยังไม่ได้รับสิทธิ์ใด</p>
+        <p className={EMPTY_BOX}>บัญชีนี้ยังไม่ได้รับสิทธิ์ใด</p>
       ) : (
         <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
           {grants.map(grant => (

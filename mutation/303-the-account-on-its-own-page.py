@@ -214,8 +214,8 @@ MUTANTS = {
         "                    setNotice(null)\n                    setOpen(false)\n",
         "                    showing.current = {}\n                    setNotice(null)\n                    setOpen(false)\n"),
     "emptysilent": ("panel",
-        '        <p className="px-4 py-6 text-center text-slate-500">บัญชีนี้ยังไม่ได้รับสิทธิ์ใด</p>\n',
-        '        <p className="px-4 py-6 text-center text-slate-500"></p>\n'),
+        '        <p className={EMPTY_BOX}>บัญชีนี้ยังไม่ได้รับสิทธิ์ใด</p>\n',
+        '        <p className={EMPTY_BOX}></p>\n'),
 }
 
 if __name__ == "__main__":

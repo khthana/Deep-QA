@@ -31,6 +31,7 @@ import {
 import RowAction from '../components/RowAction'
 import { FaUserFriends } from 'react-icons/fa'
 import ContentTitle, { CARD } from '../components/ContentTitle'
+import { EMPTY_BOX } from '../lib/emptyBox'
 
 /** The delivered screen's title icon (#309). */
 const TITLE_ICON = FaUserFriends
@@ -573,7 +574,9 @@ export default function StudentGroups() {
           )}
           <div className="grid gap-4 md:grid-cols-2">
             {data.groups.length === 0 && (
-              <p className="text-sm text-slate-500">
+              // #345 - inside the grid of cards, so it spans both columns
+              // the way the box spans the list on the other card screens.
+              <p className={`${EMPTY_BOX} md:col-span-2`}>
                 ยังไม่มีกลุ่มงานในกลุ่มเรียนนี้
               </p>
             )}

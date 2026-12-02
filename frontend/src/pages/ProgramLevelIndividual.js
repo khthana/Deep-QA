@@ -380,7 +380,7 @@ export default function ProgramLevelIndividual() {
                 {data.empty ? (
                   // Said, not drawn. Thirteen dashes beside a named person
                   // reads as a report that they failed everything.
-                  <div className="rounded-xl border border-gray-200 bg-white p-8 text-center shadow-sm">
+                  <div className={EMPTY_BOX}>
                     <p className="text-sm font-medium text-slate-600">
                       ยังไม่มีคะแนนของนักศึกษาคนนี้
                     </p>
