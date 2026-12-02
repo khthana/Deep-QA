@@ -57,6 +57,14 @@ baseline 5 ผ่าน สามตัวเดิมได้ผลเดิ�
 ด้วยบรรทัดที่มันแก้ · ยังไม่ได้กวาด (เจ้าของงานสั่งไม่รัน e2e ในตั๋วนั้น) · จะถอนสามตัวที่รอดหรือไม่
 ตัดสินหลังการกวาด ไม่ใช่จากคำทำนาย — `docs/acceptance/334-evidence-form-dialog.md`
 
+### ถอนสามตัว (2 ธ.ค. 2569)
+
+กวาดแล้ว: `unkeyed` `keyedbymode` และ `syncedbyeffect` **ผ่าน 18** ทุกตัว คือรอดทั้งห้าแถวของ `147a`
+ตามคำทำนาย · `typeunseeded` **ล้ม 3** ที่ `147a:131` `147a:184` `147a:212` ครึ่ง*ประเภท*ของสามแถวเดิม ·
+สามตัวที่รอดถูกถอนออกจาก `MUTANTS` เพราะตัวฆ่าเดียวของมันเป็นตาข่ายแล้ว (#210) — ข้างบนและตารางข้างล่าง
+เป็นบันทึกของมัน ไม่ใช่สิ่งที่แฟ้มนี้ใส่ได้อีก (#54) · ถ้า `key` ต่อแฟ้มกลับมามีความหมาย (ฟอร์มที่เปิดอยู่
+รับแฟ้มที่สองได้อีก) ให้เขียนสามตัวนี้กลับจากตารางนี้ · ล็อกอยู่ที่ `_local/sweep334.log` ซึ่งไม่ได้ commit
+
 ## วิธีรัน
 
     python mutation/147-evidence-form-follows-the-file.py save
@@ -85,29 +93,13 @@ FILES = {
     'form': 'frontend/src/components/evidence/EvidenceForm.js',
 }
 
-KEYED = "              key={editing === 'new' ? 'new' : editing.evidence_id}\n"
-
+# `unkeyed` `keyedbymode` and `syncedbyeffect` were withdrawn on 2 December 2569
+# (#334): they survived all five rows, the form being a fresh mount on every
+# opening, so what they broke cannot be built on this screen (#203, #210).
 MUTANTS = {
-    'unkeyed': ('page', KEYED, ''),
-    'keyedbymode': ('page', KEYED,
-                    "              key={editing === 'new' ? 'new' : 'file'}\n"),
     'typeunseeded': ('form',
                      "useState(evidence?.evidence_type ?? types[0]?.evidence_type ?? '')",
                      "useState(types[0]?.evidence_type ?? '')"),
-    'syncedbyeffect': [
-        ('page', KEYED, ''),
-        ('form', "import { useState } from 'react'\n",
-                 "import { useEffect, useState } from 'react'\n"),
-        ('form', "  const [file, setFile] = useState(null)\n",
-                 "  const [file, setFile] = useState(null)\n"
-                 "\n"
-                 "  useEffect(() => {\n"
-                 "    setType(evidence?.evidence_type ?? types[0]?.evidence_type ?? '')\n"
-                 "    setDescription(evidence?.description ?? '')\n"
-                 "    setFile(null)\n"
-                 "    // eslint-disable-next-line react-hooks/exhaustive-deps\n"
-                 "  }, [evidence])\n"),
-    ],
 }
 
 main(FILES, MUTANTS)

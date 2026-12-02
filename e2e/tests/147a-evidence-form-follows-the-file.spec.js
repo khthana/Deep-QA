@@ -171,6 +171,9 @@ test("the attach form's draft does not go to the file a pencil opens", async ({ 
   await signIn(page, ACCOUNTS.teacherOne);
   const [first] = await twoFiles(page, 'ง');
 
+  // The add button shares its words with the submit (#334): press it once the
+  // last attach's dialog has gone, as `attach` does.
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   await page.getByRole('button', { name: 'แนบหลักฐาน', exact: true }).click();
   await typeOf(page).selectOption('poor');
   await describedAs(page).fill(TYPED);

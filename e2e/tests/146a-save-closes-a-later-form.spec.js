@@ -567,7 +567,9 @@ const CARD_SCREENS = [
  */
 const formHeading = (page, screen) =>
   screen.dialog
-    ? page.getByRole('dialog').getByRole('heading')
+    ? // Level 2: the activity form draws an h3 of its own inside the dialog
+      // (#332, found by the first run on 1 ธ.ค. 2569).
+      page.getByRole('dialog').getByRole('heading', { level: 2 })
     : page.locator('form').first().locator('xpath=preceding-sibling::h2[1]');
 
 /**

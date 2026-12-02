@@ -48,6 +48,11 @@ const evidenceLink = (page, activityName) =>
  * one inside the dialog.
  */
 async function attach(page, { bytes, name, type, description }) {
+  // Before #334 the add button was not drawn while a form was up, so this press
+  // waited for the last attach's form to close by itself. It is drawn under the
+  // cover now and shares its words with the submit, so that wait is written out
+  // (the first run of 1 ธ.ค. 2569 went red on 146a's two-file rows without it).
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   await page.getByRole('button', { name: 'แนบหลักฐาน', exact: true }).click();
   if (type) await page.getByLabel('ประเภทหลักฐาน').selectOption(type);
   if (description) await page.getByLabel('คำอธิบาย').fill(description);
