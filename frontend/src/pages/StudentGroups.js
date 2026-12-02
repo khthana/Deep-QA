@@ -8,6 +8,7 @@ import {
 
 import ConfirmDialog from '../components/ConfirmDialog'
 import ContentMotionDIV from '../components/ContentMotionDIV'
+import FormDialog from '../components/FormDialog'
 import ImportPanel from '../components/ImportPanel'
 import PageHeader from '../components/PageHeader'
 import SearchBox from '../components/SearchBox'
@@ -121,6 +122,12 @@ export default function StudentGroups() {
   const [name, setName] = useState('')
   const [chosen, setChosen] = useState({})
   const [renaming, setRenaming] = useState(null)
+  // The rename's refusal, said in its dialog while that is open - #342, the
+  // shape of `AchievementCriteria.js`' `refused` (#319, #331).
+  const [refused, setRefused] = useState(null)
+  // The opening whose rename is out, for the dialog's `saving` - #336: Escape
+  // waits only for this dialog's own save.
+  const [savingOf, setSavingOf] = useState(null)
   const [removingGroup, setRemovingGroup] = useState(null)
   /** Which form has a write out — the docblock says why it is not a boolean. */
   const [sending, setSending] = useState(null)
@@ -243,6 +250,50 @@ export default function StudentGroups() {
   }, [q])
 
   /**
+   * The last opening of the rename dialog - #342, `docs/ui-consistency.md`
+   * rule 8 reaching this screen by the owner's answer on #335
+   * (1 December 2569). Until then the rename was a field drawn in its own card,
+   * and nothing could take its place while its save was out: `busy` closed
+   * every other sending button and the other cards' pencils opened fields of
+   * their own. As a dialog it is one place, and ยกเลิก is free while the save
+   * is out, so another card's pencil can open a second dialog before the first
+   * answer lands. Written by every pencil and by nothing else, so a save whose
+   * answer finds a different opening closes nothing and says nothing (#146,
+   * `AchievementCriteria.js`' `showing`). ยกเลิก writes nothing: a save that
+   * finds no dialog says what it did.
+   */
+  const showing = useRef(null)
+
+  // A jump to another Section with the dialog open - the history buttons
+  // and the address bar leave this screen mounted (#133) - closes it: the
+  // group it names is not on the new Section's cards, and บันทึกชื่อ would
+  // send that group's id under the new Section's address. The inline field
+  // of before #342 vanished on its own, being drawn only in its own card.
+  // Found by the review of #342 (2 December 2569).
+  useEffect(() => {
+    setRenaming(null)
+  }, [sectionId])
+
+  // Whether the dialog is up, for `refuse`, and its refusal goes with it.
+  const formShown = useRef(false)
+  useEffect(() => {
+    formShown.current = Boolean(renaming)
+    if (!renaming) setRefused(null)
+  }, [renaming])
+
+  // In the dialog while it is open, on the page once it has gone - a refusal
+  // that arrives after ยกเลิก is still owed to the person (#146, #331).
+  // Not once another pencil has opened a dialog: then `write` says nothing,
+  // refusal or sentence, as `AchievementCriteria.js` does (review of #342,
+  // 2 December 2569 - kept as the model has it, recorded on the sheet).
+  const refuse = error => {
+    if (error.expired) return
+    const said = { error: true, message: error.message }
+    if (formShown.current) setRefused(said)
+    else setNotice(said)
+  }
+
+  /**
    * Every write ends in a reload rather than in a patch of the state it just
    * changed.
    *
@@ -251,7 +302,7 @@ export default function StudentGroups() {
    * count on the screen. Reconciling that by hand is four places to forget one,
    * and the read costs one request against a list that is a few dozen rows.
    */
-  const after = async (message, sent, about = () => false) => {
+  const after = async (message, sent, about = () => false, opening = undefined) => {
     const drawing = onScreen.current
     const reloaded = await drawing(() => onScreen.current === drawing)
     // The counter is what the history panel reads and must move either way
@@ -264,7 +315,13 @@ export default function StudentGroups() {
     // `onScreen` names, #199's sibling. 11 October 2569 (#68)
     setWrites(count => count + 1)
     if (reloaded && onScreen.current === sent) {
-      setNotice({ error: false, message: alsoOutside(message, hidden(termNow.current, about)) })
+      const said = { error: false, message: alsoOutside(message, hidden(termNow.current, about)) }
+      if (opening === undefined) setNotice(said)
+      // #342 - the rename's dialog. A pencil pressed since the save left has
+      // the screen, so the sentence is not said over it (#146); and a refusal
+      // that landed while the dialog was up is not written over (#337, the
+      // owner's answer of 29 November 2569).
+      else if (showing.current === opening) setNotice(shown => (shown?.error ? shown : said))
     }
   }
 
@@ -278,16 +335,25 @@ export default function StudentGroups() {
    * `form` is the key of the form that sent it, for #249's flag. A write with
    * no form behind it - นำออกจากกลุ่ม is a button on a row - passes none and
    * closes no field.
+   *
+   * `opening` is the rename's alone (#342): the dialog opening it was sent
+   * from. With it, the sentence and the refusal are said only while that
+   * opening still has the screen, the refusal in the dialog if it is up, and
+   * the sentence does not write over a refusal already standing (#337).
+   * Every other write passes none and is as it was.
    */
-  const write = async (action, succeeded, form = null, about = undefined) => {
+  const write = async (action, succeeded, form = null, about = undefined, opening = undefined) => {
     setBusy(true)
     setSending(form)
     setNotice(null)
     const sent = onScreen.current
     try {
-      await after(succeeded(await action), sent, about)
+      await after(succeeded(await action), sent, about, opening)
     } catch (error) {
-      failed(error)
+      // The rename's refusal belongs to the dialog that sent it, and to
+      // nobody once another pencil has opened one (#146, #342).
+      if (opening === undefined) failed(error)
+      else if (showing.current === opening) refuse(error)
     } finally {
       setBusy(false)
       setSending(null)
@@ -312,15 +378,20 @@ export default function StudentGroups() {
   const submitRename = async event => {
     event.preventDefault()
     const { group_id, value } = renaming
+    const opening = showing.current
+    setSavingOf(opening)
     await write(
       renameGroup(sectionId, group_id, value.trim()),
       () => {
-        setRenaming(null)
+        // Closes its own dialog and no other (#146).
+        if (showing.current === opening) setRenaming(null)
         return `เปลี่ยนชื่อกลุ่มเป็น ${value.trim()} แล้ว`
       },
       'rename',
       group => group.group_id === group_id,
+      opening,
     )
+    setSavingOf(of => (of === opening ? null : of))
   }
 
   const place = async (group, verb) => {
@@ -380,7 +451,10 @@ export default function StudentGroups() {
 
   return (
     <ContentMotionDIV className={`space-y-4 ${CARD}`}>
-      <Notice notice={notice} />
+      {/* #342: while the rename's dialog is open this is behind its cover, so
+          the dialog draws its own save's refusal and what lands here
+          meanwhile is read once it closes - #307's answer on `Users.js`. */}
+      {!renaming && <Notice notice={notice} />}
 
       {loading && !data && <p className="text-sm text-slate-500">กำลังโหลดข้อมูล…</p>}
 
@@ -512,67 +586,43 @@ export default function StudentGroups() {
                 key={group.group_id}
                 className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm"
               >
-                {renaming?.group_id === group.group_id ? (
-                  <form onSubmit={submitRename} className="flex flex-wrap items-center gap-2">
-                    <label className="sr-only" htmlFor={`rename-${group.group_id}`}>
-                      ชื่อใหม่ของ {group.group_name}
-                    </label>
-                    <input
-                      id={`rename-${group.group_id}`}
-                      value={renaming.value}
-                      onChange={event =>
-                        setRenaming({ ...renaming, value: event.target.value })
-                      }
-                      disabled={sending === 'rename'}
-                      className="w-48 rounded-lg border border-gray-300 px-3 py-2 text-sm"
+                {/* #342: the card head is drawn whether or not its rename is
+                    open - the field is in a dialog over the list now. */}
+                <div className="flex items-center gap-2">
+                  <h2 className="text-base font-medium text-primary">
+                    {group.group_name}
+                  </h2>
+                  <span
+                    className={`rounded-full px-2 py-0.5 text-xs ${
+                      group.member_count >= data.max_group_size
+                        ? 'bg-amber-50 text-amber-700'
+                        : 'bg-slate-100 text-slate-600'
+                    }`}
+                  >
+                    {group.member_count}/{data.max_group_size}
+                  </span>
+                  {/* ml-auto as the bare pencil had, so the pair keeps the
+                      right edge of the card head (#273). */}
+                  <div className="ml-auto flex gap-2">
+                    <RowAction
+                      kind="edit"
+                      label={`เปลี่ยนชื่อ ${group.group_name}`}
+                      onClick={() => {
+                        showing.current = {}
+                        setRenaming({
+                          group_id: group.group_id,
+                          name: group.group_name,
+                          value: group.group_name,
+                        })
+                      }}
                     />
-                    <button
-                      type="submit"
-                      disabled={busy}
-                      className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary_hover disabled:opacity-60"
-                    >
-                      บันทึกชื่อ
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setRenaming(null)}
-                      className="rounded-lg border border-gray-300 px-4 py-2 text-sm text-slate-600 hover:bg-slate-50"
-                    >
-                      ยกเลิก
-                    </button>
-                  </form>
-                ) : (
-                  <div className="flex items-center gap-2">
-                    <h2 className="text-base font-medium text-primary">
-                      {group.group_name}
-                    </h2>
-                    <span
-                      className={`rounded-full px-2 py-0.5 text-xs ${
-                        group.member_count >= data.max_group_size
-                          ? 'bg-amber-50 text-amber-700'
-                          : 'bg-slate-100 text-slate-600'
-                      }`}
-                    >
-                      {group.member_count}/{data.max_group_size}
-                    </span>
-                    {/* ml-auto as the bare pencil had, so the pair keeps the
-                        right edge of the card head (#273). */}
-                    <div className="ml-auto flex gap-2">
-                      <RowAction
-                        kind="edit"
-                        label={`เปลี่ยนชื่อ ${group.group_name}`}
-                        onClick={() =>
-                          setRenaming({ group_id: group.group_id, value: group.group_name })
-                        }
-                      />
-                      <RowAction
-                        kind="remove"
-                        label={`ลบ ${group.group_name}`}
-                        onClick={() => setRemovingGroup(group)}
-                      />
-                    </div>
+                    <RowAction
+                      kind="remove"
+                      label={`ลบ ${group.group_name}`}
+                      onClick={() => setRemovingGroup(group)}
+                    />
                   </div>
-                )}
+                </div>
 
                 <ul className="mt-3 space-y-1">
                   {group.members.length === 0 && (
@@ -667,6 +717,51 @@ export default function StudentGroups() {
             </ul>
           </div>
         </>
+      )}
+
+      {/* #342, `docs/ui-consistency.md` rule 8 by the owner's answer on #335
+          (1 December 2569): the rename is a dialog over the cards, and no
+          longer a field drawn in place of its card's name. สร้างกลุ่มงาน
+          stays the form it was, by the same answer. */}
+      {renaming && (
+        <FormDialog
+          title={`เปลี่ยนชื่อ ${renaming.name}`}
+          notice={refused}
+          saving={savingOf !== null && savingOf === showing.current}
+          onCancel={() => setRenaming(null)}
+        >
+          <form onSubmit={submitRename} className="space-y-4">
+            <label className="block">
+              <span className="mb-1 block text-sm text-gray-500">
+                ชื่อใหม่ของ {renaming.name}
+              </span>
+              <input
+                value={renaming.value}
+                onChange={event => setRenaming({ ...renaming, value: event.target.value })}
+                // This opening's own save and no other's (#336): a save left
+                // out behind ยกเลิก does not lock the next dialog's field.
+                disabled={savingOf !== null && savingOf === showing.current}
+                className="w-full rounded-lg border border-gray-300 p-2.5 text-sm text-gray-900"
+              />
+            </label>
+            <div className="flex justify-end gap-3">
+              <button
+                type="button"
+                onClick={() => setRenaming(null)}
+                className="rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-100"
+              >
+                ยกเลิก
+              </button>
+              <button
+                type="submit"
+                disabled={busy}
+                className="rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-white hover:bg-primary_hover disabled:opacity-60"
+              >
+                บันทึกชื่อ
+              </button>
+            </div>
+          </form>
+        </FormDialog>
       )}
 
       <ConfirmDialog

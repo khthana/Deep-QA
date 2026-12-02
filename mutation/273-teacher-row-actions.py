@@ -155,12 +155,12 @@ MUTANTS = {
         '                      label={`ลบสัปดาห์ที่ ${week.week_no} · ${week.title}`}\n                      title=""\n'),
     # row 5: กลุ่มงานนักศึกษา - เปลี่ยนชื่อ and ลบ: this button's tooltip is gone again
     't273group_rename': ('groups',
-        '                        label={`เปลี่ยนชื่อ ${group.group_name}`}\n',
-        '                        label={`เปลี่ยนชื่อ ${group.group_name}`}\n                        title=""\n'),
+        '                      label={`เปลี่ยนชื่อ ${group.group_name}`}\n',
+        '                      label={`เปลี่ยนชื่อ ${group.group_name}`}\n                      title=""\n'),
     # row 5: กลุ่มงานนักศึกษา - เปลี่ยนชื่อ and ลบ: this button's tooltip is gone again
     't273group_remove': ('groups',
-        '                        label={`ลบ ${group.group_name}`}\n',
-        '                        label={`ลบ ${group.group_name}`}\n                        title=""\n'),
+        '                      label={`ลบ ${group.group_name}`}\n',
+        '                      label={`ลบ ${group.group_name}`}\n                      title=""\n'),
     # row 6: สัดส่วนคะแนน - ลบหมวดคะแนนที่: this button's tooltip is gone again
     't273weight_remove': ('weights',
         '                    label={`ลบหมวดคะแนนที่ ${index + 1}`}\n',
