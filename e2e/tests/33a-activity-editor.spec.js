@@ -19,7 +19,10 @@ const {
   fillActivity,
   saveActivity,
   attributionOf,
+  attributionLine,
 } = require('../support/activities-screen');
+const { createPool } = require('../../db/pool');
+const { E2E_SCHEMA } = require('../support/env');
 
 /**
  * docs/acceptance/33-activity-editor.md — the half a browser can prove.
@@ -53,6 +56,36 @@ const {
 
 const MADE = 'ควิซท้ายบท (จอ 33a)';
 const EDITED = 'ควิซท้ายบท แก้ไขแล้ว (จอ 33a)';
+
+/**
+ * Row 7 removes what rows 1 and 6 wrote, but only when it gets that far: a row
+ * that fails above it leaves the Activity for every later file to count. This
+ * takes it out whatever happened, below the seam so a mutant applied to the
+ * screen cannot stop it (#89, #181), and only the two names this file writes
+ * (#134). On a passing run it deletes nothing. Measured on 2 December 2569: a
+ * red row 7 left `activities` one row up (#346).
+ *
+ * Only once row 7 has run in this worker. The file is not `serial`, so a red
+ * row above it hands the rest a new worker and runs this hook in between
+ * (#306): deleting there would take away the Activity rows 2-7 read, and every
+ * mutant that kills one of them would be credited with the rest. Row 7 raises
+ * the flag on its first line, so a red row 7 still cleans up. Two things it
+ * does not cover: a run filtered to leave row 7 out (`--grep`) keeps what rows
+ * 1-6 wrote, as it did before #346; and with `retries` above 0 a red row 7
+ * would be cleaned before its own retry, which `playwright.config.js` does not
+ * do today.
+ */
+let reachedRemoval = false;
+const db = createPool({ schema: E2E_SCHEMA });
+test.afterAll(async () => {
+  try {
+    if (reachedRemoval) {
+      await db.query('DELETE FROM activities WHERE activity_name = ANY($1)', [[MADE, EDITED]]);
+    }
+  } finally {
+    await db.end();
+  }
+});
 
 /** teacher.one@ teaching กลุ่มเรียน 1 of the current term. */
 async function asTeacherOne(page) {
@@ -245,6 +278,7 @@ test('row 6: a second save edits the same activity rather than adding another', 
 });
 
 test('row 7: an activity may be attributed to nothing, and the card says so', async ({ page }) => {
+  reachedRemoval = true;
   // The ticket's own sentence, on the screen: an Activity with no CLO rows
   // contributes to no outcome. It is a legal state, and the row a Teacher most
   // needs to be able to see from the list.
@@ -256,7 +290,15 @@ test('row 7: an activity may be attributed to nothing, and the card says so', as
   const saved = await saveActivity(page);
   expect(saved.status()).toBe(200);
 
-  expect(await attributionOf(page, EDITED)).toContain('ยังไม่ได้เชื่อมโยง');
+  // Retrying, because nothing above has waited for the drawing: the save keeps
+  // the list's length and the card's name, so `saveActivity`'s wait for the
+  // reload's headers is all there is, and a single read there finds the card
+  // as row 6 left it - `CLO-3 (100%)`, on every run whose body came late. Three
+  // such runs in #331-#334's sweep were read as a leftover from an earlier
+  // file; a body held 600ms reproduced it on four runs of four (#346, #170).
+  await expect(attributionLine(page, EDITED), 'the card redrawn from the save').toContainText(
+    'ยังไม่ได้เชื่อมโยง',
+  );
 
   // The seeded work is untouched by all of this — its attribution is still
   // the seed's, which is what makes the rows above about the row they wrote.

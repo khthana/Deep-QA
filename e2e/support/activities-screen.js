@@ -91,6 +91,9 @@ const waitForActivities = page =>
  * same length as the one on the screen - an edit that renames a piece of work
  * rather than adding or removing one. The rows that follow such a save assert
  * the new name through a retrying matcher, which is what covers them today.
+ * An edit that keeps the name as well has no new name to wait for: `33a` row 7
+ * read the old card's attribution across that gap, red only on the runs where
+ * the body came late, until it read through `attributionLine` (#346).
  */
 async function untilActivitiesDrawn(page, response) {
   const answered = await response.json();
@@ -249,9 +252,16 @@ async function saveActivity(page) {
  *
  * By its own label rather than by position: the line is two spans, so a text
  * selector would find the label span and report the label back.
+ *
+ * `attributionOf` reads it once and does not retry, so it is right only where
+ * something retrying has already waited for the drawing it reads. After a save
+ * that keeps the list's length and the card's name, nothing has (#346), and the
+ * row asserts on `attributionLine` through a retrying matcher instead.
  */
-const attributionOf = (page, name) =>
-  page.getByLabel(`ผลการเรียนรู้ของ ${name}`, { exact: true }).innerText();
+const attributionLine = (page, name) =>
+  page.getByLabel(`ผลการเรียนรู้ของ ${name}`, { exact: true });
+
+const attributionOf = (page, name) => attributionLine(page, name).innerText();
 
 module.exports = {
   API,
@@ -273,4 +283,5 @@ module.exports = {
   fillActivity,
   saveActivity,
   attributionOf,
+  attributionLine,
 };
