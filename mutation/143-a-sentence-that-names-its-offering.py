@@ -58,19 +58,22 @@ FILES = {
 MUTANTS = {
     # ทางเลือกที่ถูกปฏิเสธเอามารัน (#48) — ประโยคของการเพิ่มกลุ่มเรียนที่สำเร็จ
     # กลับไปเป็นโค้ดก่อน 21 ตุลาคม 2569 ซึ่งพูดแต่สิ่งที่ทำ ไม่พูดว่าทำกับอะไร
+    # ย้ายสมอ 2 ธ.ค. 2569 (#343): ประโยคสร้างเป็น `said` ก่อน แล้วส่งผ่าน `keep`
+    # เฉพาะการเปลี่ยนเลขในหน้าต่าง - ความผิดเดิมคือประโยคไม่บอกชื่อ Offering
     'bareadd': (
         'offerings',
-        '      if (message) {\n'
-        '        setNotice({ error: false, message: aboutOffering(offering, message) })\n'
-        '      }\n',
-        '      if (message) setNotice({ error: false, message })\n',
+        '        const said = { error: false, message: aboutOffering(offering, message) }\n',
+        '        const said = { error: false, message }\n',
     ),
     # เหมือนกัน ฝั่งการปฏิเสธ: `report` คือตัวที่หน้ารายการใช้ ซึ่งไม่บอกชื่อ
     # Offering เพราะการปฏิเสธของรายการไม่ได้เป็นเรื่องของ Offering ใดอันเดียว
+    # ย้ายสมอ 2 ธ.ค. 2569 (#343): บรรทัดนั้นถามก่อนแล้วว่าหน้าต่างเปลี่ยนเลข
+    # กลุ่มเรียนรับการปฏิเสธไปหรือยัง ทางเข้าที่ไม่ส่ง `refuse` มา - ทุกทาง
+    # ยกเว้นการเปลี่ยนเลข - ยังเดินบรรทัดเดิม และมัตแตนต์ยังเป็นความผิดเดิม
     'barerefusal': (
         'offerings',
-        '      reportAbout(offering, error)\n',
-        '      report(error)\n',
+        '      if (!refuse?.(error)) reportAbout(offering, error)\n',
+        '      if (!refuse?.(error)) report(error)\n',
     ),
     # เหมือนกัน ทางที่สาม ซึ่งเป็นทางเดียวที่ทางออกไปอีกแผงต้องกด ยกเลิก ก่อน
     # (ตั้งแต่ #217 คำถามคลุมปุ่มกลับไปหน้ารายการไว้จนการเขียนตอบ)

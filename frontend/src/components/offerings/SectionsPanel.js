@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import ContentMotionDIV from '../ContentMotionDIV'
+import FormDialog from '../FormDialog'
 import { BackArrow, BACK_BUTTON } from '../BackButton'
 import RowAction, { RowActions } from '../RowAction'
 import TeacherPicker from './TeacherPicker'
@@ -43,9 +44,22 @@ import { EMPTY_BOX } from '../../lib/emptyBox'
  * time for exactly that reason, and this ticket took that line out rather than
  * re-aiming it: the row's claim is read off the button directly now.
  *
- * **แก้ไขเลขตอน needs no flag**, and carries the marker that says so at the form
- * itself rather than here: it takes its own field off the screen when it sends.
+ * **แก้ไขเลขกลุ่มเรียน is a dialog since #343** (2 December 2569, the owner's
+ * answer on #335, `docs/ui-consistency.md` rule 8). Until then it was a field
+ * drawn in place of its card's heading, which needed no flag: it took its own
+ * field off the screen when it sent, and the marker said so. The dialog stays
+ * open across its own save - a refusal is said inside it (#319) - so the field
+ * now has a flag, as the marker said it would that day, and the marker went.
+ * Not เพิ่มกลุ่มเรียน's `addSending`, which the marker pointed at, but
+ * `savingOf` asked of this opening (#336), so a save left out behind ยกเลิก
+ * does not lock the next opening's field.
+ * เพิ่มกลุ่มเรียน stays the form it was, by the same answer.
  */
+
+// `onDialog` is called unconditionally, so a mount without it throws: asked of
+// every mount by `required-props.js` rather than defaulted (#182, #220 - one
+// mount point, `pages/Offerings.js`, on 2 December 2569).
+export const REQUIRED_PROPS = ['onDialog']
 
 export default function SectionsPanel({
   offering,
@@ -65,19 +79,76 @@ export default function SectionsPanel({
   // is held by `249:sectionclearalways`, which clears unconditionally and dies
   // at *the number after a refusal, which clears nothing*.
   onAddSection,
+  // Answers `false` where the save was refused, as `onAddSection` does. Its
+  // third argument is the dialog's way to take the refusal (#343): called
+  // with the error, it answers `true` where the dialog that sent the save is
+  // still up and has drawn it, and `false` where the page has to say it.
   onRenameSection,
   onRemoveSection,
   onAssign,
+  // Told whether the rename's dialog is up, so that the page's banner can
+  // stand down behind it (#341's answer ข). The banner stays in
+  // `pages/Offerings.js` rather than moving in here: `held-sentences.js`
+  // reads a file's `<Notice>`s, and one drawn through a component is a banner
+  // it cannot see - moving it read that screen's hold as one under a cover,
+  // which it is not, the panel still being drawn in place of the list (#343,
+  // 2 December 2569). A setter, so the effects below run once per change.
+  onDialog,
 }) {
   const [adding, setAdding] = useState('')
   const [addSending, setAddSending] = useState(false)
+  // The section the dialog is open on, and what is typed into it.
   const [renaming, setRenaming] = useState(null)
   const [renamed, setRenamed] = useState('')
+  // The dialog's own refusal, in `AchievementCriteria.js`' shape (#319, #331).
+  const [refused, setRefused] = useState(null)
+  // Which opening has its own save out - FormDialog's `saving` (#336).
+  const [savingOf, setSavingOf] = useState(null)
   const [staffing, setStaffing] = useState(null)
+
+  /**
+   * The last opening of the dialog - #146, `AchievementCriteria.js`'
+   * `showing`. Written by every pencil and by nothing else. ยกเลิก is free
+   * while the save is out, so another card's pencil can open a second dialog
+   * before the first answer lands; that answer then closes nothing and draws
+   * nothing in the dialog, and its refusal goes to the page, where
+   * `pages/Offerings.js`' `onSection` says it named by the Offering (#143).
+   */
+  const showing = useRef(null)
+
+  // Whether the dialog is up, for the refusal, and its refusal goes with it.
+  const formShown = useRef(false)
+  useEffect(() => {
+    formShown.current = renaming !== null
+    if (renaming === null) setRefused(null)
+    onDialog(renaming !== null)
+  }, [renaming, onDialog])
+  // And down again if the panel goes with the dialog up.
+  useEffect(() => () => onDialog(false), [onDialog])
+
+  const opened = savingOf !== null && savingOf === showing.current
+
+  const submitRename = async event => {
+    event.preventDefault()
+    const opening = showing.current
+    setSavingOf(opening)
+    try {
+      const saved = await onRenameSection(renaming, renamed.trim(), error => {
+        if (error.expired || !formShown.current || showing.current !== opening) return false
+        setRefused({ error: true, message: error.message })
+        return true
+      })
+      // Closes its own dialog and no other (#146).
+      if (saved !== false && showing.current === opening) setRenaming(null)
+    } finally {
+      setSavingOf(of => (of === opening ? null : of))
+    }
+  }
 
   const sections = offering.sections ?? []
 
   return (
+    <>
     <ContentMotionDIV className="space-y-4 rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
@@ -156,50 +227,7 @@ export default function SectionsPanel({
           >
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                {renaming === section.section_id ? (
-                  // save-window: this form needs no flag of its own - it takes
-                  // **its own field off the screen** when it sends,
-                  // `setRenaming(null)` running in the same handler, so there is
-                  // no window in which the field is live. That is
-                  // `components/LoginForm.js`'s shape one grain in (#203's ninth
-                  // reading, and the reason markers exist rather than
-                  // exemptions). The day this form stays open across its own
-                  // save it needs the flag เพิ่มกลุ่มเรียน above has. Read as a
-                  // sentence about this form: the marker is read from the file
-                  // and this file holds two, which is one of the six things
-                  // `save-window-fields.js` says it cannot measure (#249)
-                  <form
-                    onSubmit={event => {
-                      event.preventDefault()
-                      onRenameSection(section, renamed.trim())
-                      setRenaming(null)
-                    }}
-                    className="flex items-center gap-2"
-                  >
-                    <input
-                      value={renamed}
-                      onChange={event => setRenamed(event.target.value)}
-                      maxLength={10}
-                      className="w-28 rounded-lg border border-gray-300 p-2 text-sm text-gray-900"
-                    />
-                    <button
-                      type="submit"
-                      disabled={busy || !renamed.trim()}
-                      className="rounded-lg px-3 py-1.5 text-sm text-primary hover:bg-blue-50 disabled:opacity-60"
-                    >
-                      บันทึก
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setRenaming(null)}
-                      className="rounded-lg px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-100"
-                    >
-                      ยกเลิก
-                    </button>
-                  </form>
-                ) : (
-                  <h3 className="font-medium text-gray-900">กลุ่มเรียน {section.section_number}</h3>
-                )}
+                <h3 className="font-medium text-gray-900">กลุ่มเรียน {section.section_number}</h3>
                 <p className="mt-1 text-sm text-slate-500">
                   นักศึกษาลงทะเบียน {section.student_count} คน
                   {section.student_count > 0 && ' — ลบกลุ่มเรียนนี้ไม่ได้'}
@@ -217,8 +245,9 @@ export default function SectionsPanel({
                   kind="edit"
                   label="แก้ไขเลขกลุ่มเรียน"
                   onClick={() => {
+                    showing.current = {}
                     setRenamed(section.section_number)
-                    setRenaming(section.section_id)
+                    setRenaming(section)
                   }}
                 />
                 <RowAction
@@ -273,5 +302,52 @@ export default function SectionsPanel({
         ))}
       </ul>
     </ContentMotionDIV>
+
+    {/* #343 - outside the panel's motion box, which carries a transform for
+        as long as it animates, and a transform makes a `fixed` child fixed to
+        the box rather than to the page. Outside it the cover does not depend
+        on the animation having finished. A sibling in a fragment, so the
+        motion box's lines keep their indentation and every mutant anchored
+        on them stays where it was (#249, #294, #313). */}
+    {renaming !== null && (
+      <FormDialog
+        title={`แก้ไขเลขกลุ่มเรียน ${renaming.section_number}`}
+        notice={refused}
+        saving={opened}
+        onCancel={() => setRenaming(null)}
+      >
+        <form onSubmit={submitRename} className="space-y-4">
+          <label className="block">
+            <span className="mb-1 block text-sm text-gray-500">เลขกลุ่มเรียน</span>
+            <input
+              value={renamed}
+              onChange={event => setRenamed(event.target.value)}
+              // This opening's own save and no other's (#336): a save left
+              // out behind ยกเลิก does not lock the next dialog's field.
+              disabled={opened}
+              maxLength={10}
+              className="w-full rounded-lg border border-gray-300 p-2.5 text-sm text-gray-900"
+            />
+          </label>
+          <div className="flex justify-end gap-3">
+            <button
+              type="button"
+              onClick={() => setRenaming(null)}
+              className="rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-100"
+            >
+              ยกเลิก
+            </button>
+            <button
+              type="submit"
+              disabled={busy || !renamed.trim()}
+              className="rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-white hover:bg-primary_hover disabled:opacity-60"
+            >
+              บันทึก
+            </button>
+          </div>
+        </form>
+      </FormDialog>
+    )}
+    </>
   )
 }

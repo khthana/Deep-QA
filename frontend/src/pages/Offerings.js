@@ -235,6 +235,9 @@ export default function Offerings() {
    * `Departments.js` carries the reasons.
    */
   const [savingOf, setSavingOf] = useState(null)
+  // Whether `<SectionsPanel>`'s rename dialog is up, which that panel says
+  // (#343): the page's banner stands down behind it.
+  const [sectionDialog, setSectionDialog] = useState(false)
 
   const report = useCallback(error => {
     // A 401 already raises the shell's dialog; saying it again here would put a
@@ -650,7 +653,7 @@ export default function Offerings() {
    * what makes it readable wherever it lands. `aboutOffering` carries the
    * wording, what was measured and what would re-date it.
    */
-  const onSection = async work => {
+  const onSection = async (work, refuse) => {
     const ask = asked.current
     // The Offering this write is of, named where the press was made (#143).
     //
@@ -660,7 +663,13 @@ export default function Offerings() {
     // #143 is a wording change and not a change to what is read - the sentence
     // was always about the right Offering and never said which.
     const offering = viewing
-    setNotice(null)
+    // #337 for the rename's dialog (#343, review of 2 December 2569): its
+    // cover hides the banner, so a refusal that landed there while it was up
+    // - a removal or a teacher save answered after the dialog opened - has
+    // not been read, and is neither cleared by the press nor written over by
+    // the sentence below. Every other write clears as it always did.
+    const keep = said => shown => (shown?.error ? shown : said)
+    setNotice(refuse ? keep(null) : null)
     setWriting(true)
     try {
       const message = await work()
@@ -671,11 +680,14 @@ export default function Offerings() {
       // drawn whichever panel that is and says which Offering it is of.
       // (#139, #141, #143)
       if (message) {
-        setNotice({ error: false, message: aboutOffering(offering, message) })
+        const said = { error: false, message: aboutOffering(offering, message) }
+        setNotice(refuse ? keep(said) : said)
       }
       return true
     } catch (error) {
-      reportAbout(offering, error)
+      // The rename's dialog takes its own refusal while it is up (#343, #319);
+      // `refuse` answers `false` where it is not, and the page says it.
+      if (!refuse?.(error)) reportAbout(offering, error)
       // The panel is read back even after a refusal: a 409 on one section says
       // nothing about the state of the others, and leaving a stale panel on the
       // screen under an error banner is how #91 was reported.
@@ -911,8 +923,10 @@ export default function Offerings() {
   if (viewing) {
     return (
       <div className={`space-y-6 ${CARD}`}>
-        <Notice notice={notice} />
+        {/* #343 - down behind the panel's rename dialog (#341's answer ข). */}
+        {!sectionDialog && <Notice notice={notice} />}
         <SectionsPanel
+          onDialog={setSectionDialog}
           offering={viewing}
           programName={
             programs.find(entry => entry.program_id === viewing.program_id)?.program_name_th
@@ -931,11 +945,11 @@ export default function Offerings() {
               return `เพิ่มกลุ่มเรียน ${number} เรียบร้อยแล้ว`
             })
           }
-          onRenameSection={(section, number) =>
+          onRenameSection={(section, number, refuse) =>
             onSection(async () => {
               await updateSection(viewing.id, section.section_id, { section_number: number })
               return `แก้ไขเลขกลุ่มเรียนเป็น ${number} เรียบร้อยแล้ว`
-            })
+            }, refuse)
           }
           onRemoveSection={section => {
             setNotice(null)
