@@ -192,7 +192,7 @@ export default function Programs() {
         // reads the sentence when the dialog goes, over the list it is about.
         if (waiting.current && waiting.current.of === key) {
           const said = waiting.current.said
-          setNotice(shown => (shown?.error ? shown : said))
+          setNotice(shown => (shown?.error && !shown.read ? shown : said))
         }
       }
       // Whether it drew, for a handler that has a sentence to say - #203. It
@@ -200,7 +200,9 @@ export default function Programs() {
       // that asked*, which is the caller's own second clause (#202).
       return true
     } catch (error) {
-      if (isCurrent()) report(error)
+      // #348 (2 December 2569, the owner's answer ก): a read's refusal is
+      // marked, so that a later read which lands drops it for its sentence.
+      if (isCurrent() && !error.expired) setNotice({ error: true, message: error.message, read: true })
       return false
     } finally {
       if (isCurrent()) {

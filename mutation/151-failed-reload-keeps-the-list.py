@@ -99,20 +99,29 @@ BLINKED = ("      if (isCurrent()) {\n"
            "        setData(d => { setTimeout(() => setData(d)); return null })\n"
            "        if (!error.expired) setNotice({ error: true, message: error.message })")
 
+# #348 (2 ธ.ค. 2569): โหลดของห้าจอการ์ดทำเครื่องหมายคำปฏิเสธว่าเป็นของการอ่าน และมีคอมเมนต์คั่นระหว่าง `if` กับบรรทัด
+# ตัวกลายของห้าจอนั้นจึงอ้างบรรทัดเดียว ความผิดคงเดิม · `evidence` ได้เครื่องหมายเดียวกันในวันเดียวกัน
+# (คอมเมนต์อยู่เหนือ `if` จึงไม่คั่น แต่บรรทัดเปลี่ยน) จึงใช้ค่าชุดเดียวกัน · `improvement` ไม่ได้แก้ จึงคง KEPT
+KEPT_READ = "        if (!error.expired) setNotice({ error: true, message: error.message, read: true })"
+BLANKED_READ = ("        setData(null)\n"
+                "        if (!error.expired) setNotice({ error: true, message: error.message, read: true })")
+BLINKED_READ = ("        setData(d => { setTimeout(() => setData(d)); return null })\n"
+                "        if (!error.expired) setNotice({ error: true, message: error.message, read: true })")
+
 MUTANTS = {
-    'closblanks': ('clos', KEPT, BLANKED),
-    'criteriablanks': ('criteria', KEPT, BLANKED),
-    'behaviorsblanks': ('behaviors', KEPT, BLANKED),
-    'planblanks': ('plan', KEPT, BLANKED),
-    'activitiesblanks': ('activities', KEPT, BLANKED),
-    'evidenceblanks': ('evidence', KEPT, BLANKED),
+    'closblanks': ('clos', KEPT_READ, BLANKED_READ),
+    'criteriablanks': ('criteria', KEPT_READ, BLANKED_READ),
+    'behaviorsblanks': ('behaviors', KEPT_READ, BLANKED_READ),
+    'planblanks': ('plan', KEPT_READ, BLANKED_READ),
+    'activitiesblanks': ('activities', KEPT_READ, BLANKED_READ),
+    'evidenceblanks': ('evidence', KEPT_READ, BLANKED_READ),
     'improvementblanks': ('improvement', KEPT, BLANKED),
-    'closblinks': ('clos', KEPT, BLINKED),
-    'criteriablinks': ('criteria', KEPT, BLINKED),
-    'behaviorsblinks': ('behaviors', KEPT, BLINKED),
-    'planblinks': ('plan', KEPT, BLINKED),
-    'activitiesblinks': ('activities', KEPT, BLINKED),
-    'evidenceblinks': ('evidence', KEPT, BLINKED),
+    'closblinks': ('clos', KEPT_READ, BLINKED_READ),
+    'criteriablinks': ('criteria', KEPT_READ, BLINKED_READ),
+    'behaviorsblinks': ('behaviors', KEPT_READ, BLINKED_READ),
+    'planblinks': ('plan', KEPT_READ, BLINKED_READ),
+    'activitiesblinks': ('activities', KEPT_READ, BLINKED_READ),
+    'evidenceblinks': ('evidence', KEPT_READ, BLINKED_READ),
     'improvementblinks': ('improvement', KEPT, BLINKED),
 }
 

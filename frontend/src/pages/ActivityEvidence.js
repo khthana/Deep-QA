@@ -88,9 +88,10 @@ export default function ActivityEvidence() {
       return true
     } catch (error) {
       // #151 - a reload that fails keeps what the screen last drew, and the
-      // form open on it. `CourseOutcomes.js` carries the reasons.
+      // form open on it. `CourseOutcomes.js` carries the reasons. #348 - a
+      // read's refusal, marked so that the next save may clear it (#347).
       if (isCurrent()) {
-        if (!error.expired) setNotice({ error: true, message: error.message })
+        if (!error.expired) setNotice({ error: true, message: error.message, read: true })
       }
       return false
     } finally {
@@ -187,7 +188,11 @@ export default function ActivityEvidence() {
     const sent = showing.current
     setBusy(true)
     setSavingOf(sent)
-    setNotice(null)
+    // #348 (2 December 2569, the owner's answer ก to both halves): the
+    // press clears a read's refusal (#347) and keeps a removal's, which
+    // landed behind this dialog's cover and nobody has read - as
+    // `CourseOutcomes.js` does.
+    setNotice(shown => (shown?.error && !shown.read ? shown : null))
     try {
       if (editing === 'new') await uploadEvidence(sectionId, activityId, draft)
       else await replaceEvidence(sectionId, editing.evidence_id, draft)

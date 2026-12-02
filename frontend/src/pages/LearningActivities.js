@@ -92,7 +92,9 @@ export default function LearningActivities() {
       // #151 - a reload that fails keeps what the screen last drew, and the
       // form open on it. `CourseOutcomes.js` carries the reasons.
       if (isCurrent()) {
-        if (!error.expired) setNotice({ error: true, message: error.message })
+        // #348 - a read's refusal, marked so that the next save may clear
+        // it: that save's own reload reads the same list again (#347).
+        if (!error.expired) setNotice({ error: true, message: error.message, read: true })
       }
       return false
     } finally {
@@ -184,7 +186,11 @@ export default function LearningActivities() {
     const sent = showing.current
     setBusy(true)
     setSavingOf(sent)
-    setNotice(null)
+    // #348 (2 December 2569, the owner's answer ก to both halves): the
+    // press clears a read's refusal (#347) and keeps a removal's, which
+    // landed behind this dialog's cover and nobody has read - as
+    // `Offerings.js` does since #343.
+    setNotice(shown => (shown?.error && !shown.read ? shown : null))
     try {
       if (editing === 'new') await createActivity(sectionId, draft)
       else await updateActivity(sectionId, editing.id, draft)

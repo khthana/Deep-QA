@@ -248,8 +248,9 @@ export default function Offerings() {
   /**
    * The same, for a refusal that belongs to one Offering - #143.
    *
-   * `report` itself is not changed: the list's own reads go through it and a
-   * refusal of the list is about no one Offering. Only a section write's two
+   * `report` itself is not changed: a refusal of the list is about no one
+   * Offering. (The list's own reads went through it until #348, 2 December
+   * 2569, which wrote their refusal in `load` so as to mark it a read's.) Only a section write's two
    * refusals are named, which are the write's own and the read-back that
    * follows it, both of them about the Offering the press was made on.
    *
@@ -326,7 +327,7 @@ export default function Offerings() {
             waiting.current = { ...waiting.current, held: true }
           } else {
             const said = waiting.current.said
-            setNotice(shown => (shown?.error ? shown : said))
+            setNotice(shown => (shown?.error && !shown.read ? shown : said))
           }
         }
       }
@@ -335,7 +336,9 @@ export default function Offerings() {
       // that asked*, which is the caller's own second clause (#202).
       return true
     } catch (error) {
-      if (isCurrent()) report(error)
+      // #348 (2 December 2569, the owner's answer ก): a read's refusal is
+      // marked, so that a later read which lands drops it for its sentence.
+      if (isCurrent() && !error.expired) setNotice({ error: true, message: error.message, read: true })
       return false
     } finally {
       if (isCurrent()) {
@@ -356,7 +359,7 @@ export default function Offerings() {
         if (!handedOn && !waiting.current?.held) waiting.current = null
       }
     }
-  }, [page, program, year, semester, report, poolRead, termsRead])
+  }, [page, program, year, semester, poolRead, termsRead])
 
   useEffect(() => {
     let current = true
@@ -498,7 +501,7 @@ export default function Offerings() {
     const held = waiting.current
     if (!held?.held) return
     if (held.of === readOf(page, program, year, semester)) {
-      setNotice(shown => (shown?.error ? shown : held.said))
+      setNotice(shown => (shown?.error && !shown.read ? shown : held.said))
     }
     waiting.current = null
   }, [viewing, page, program, year, semester])

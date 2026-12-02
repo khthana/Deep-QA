@@ -40,8 +40,10 @@ FILES = {
     'activities': 'frontend/src/pages/LearningActivities.js',
 }
 
-FROM = '    setSavingOf(sent)\n    setNotice(null)\n'
-TO = '    setSavingOf(sent)\n    setNotice(shown => (shown?.error ? shown : null))\n'
+# Re-aimed 2 ธ.ค. 2569 (#348): the press now keeps a removal's refusal and clears a read's,
+# so the line quoted is #348's; the mistake is the same - a read's refusal kept too.
+FROM = '    setNotice(shown => (shown?.error && !shown.read ? shown : null))\n'
+TO = '    setNotice(shown => (shown?.error ? shown : null))\n'
 
 MUTANTS = {
     # The declined option: the press keeps a refusal nobody has read.

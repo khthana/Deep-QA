@@ -102,7 +102,9 @@ export default function CourseOutcomes() {
       // under a mounted screen (#133), so what is kept is always this list.
       // The rows are in `151a-failed-reload-keeps-the-list.spec.js`.
       if (isCurrent()) {
-        if (!error.expired) setNotice({ error: true, message: error.message })
+        // #348 - a read's refusal, marked so that the next save may clear
+        // it: that save's own reload reads the same list again (#347).
+        if (!error.expired) setNotice({ error: true, message: error.message, read: true })
       }
       return false
     } finally {
@@ -202,7 +204,11 @@ export default function CourseOutcomes() {
     const sent = showing.current
     setBusy(true)
     setSavingOf(sent)
-    setNotice(null)
+    // #348 (2 December 2569, the owner's answer ก to both halves): the
+    // press clears a read's refusal (#347) and keeps a removal's, which
+    // landed behind this dialog's cover and nobody has read - as
+    // `Offerings.js` does since #343.
+    setNotice(shown => (shown?.error && !shown.read ? shown : null))
     try {
       if (editing === 'new') await createCourseOutcome(sectionId, draft)
       else await updateCourseOutcome(sectionId, editing.clo_id, draft)

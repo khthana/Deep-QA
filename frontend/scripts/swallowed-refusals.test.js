@@ -298,6 +298,32 @@ test('an updater that hands back only what was shown says nothing about success'
   )
 })
 
+test('an updater that keeps or clears, beside a success sentence, is no unreadable shape - #348', () => {
+  const found = examine(`
+    ${SWALLOWS}
+    const save = async draft => {
+      setNotice(shown => (shown?.error && !shown.read ? shown : null))
+      await createRow(draft)
+      await load(() => true)
+      setNotice(shown => (shown?.error ? shown : { error: false, message: 'saved' }))
+    }
+  `)
+  assert.equal(found.sites.length, 1)
+  assert.equal(found.unreadable.length, 0)
+})
+
+test('an updater that hands back something else beside its parameter stays unreadable', () => {
+  const found = examine(`
+    ${SWALLOWS}
+    const save = async draft => {
+      setNotice(shown => (shown?.error ? shown : other))
+      await load(() => true)
+      setNotice({ error: false, message: 'saved' })
+    }
+  `)
+  assert.equal(found.unreadable.length, 1)
+})
+
 test('clearing the notice says nothing about success', () => {
   assert.deepEqual(
     sites(`

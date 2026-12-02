@@ -232,7 +232,7 @@ DREW_READS = (
     "        setData(answer)\n"
     "        if (waiting.current && waiting.current.of === key) {\n"
     "          const said = waiting.current.said\n"
-    "          setNotice(shown => (shown?.error ? shown : said))\n"
+    "          setNotice(shown => (shown?.error && !shown.read ? shown : said))\n"
     "        }\n"
 )
 DREW_UNSAID = "        setData(answer)\n"

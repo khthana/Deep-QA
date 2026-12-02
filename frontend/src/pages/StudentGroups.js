@@ -176,9 +176,11 @@ export default function StudentGroups() {
       }
       return true
     } catch (error) {
+      // #348 - a read's refusal, marked so that the rename's next save may
+      // clear it (#347).
       if (isCurrent()) {
         setData(null)
-        if (!error.expired) setNotice({ error: true, message: error.message })
+        if (!error.expired) setNotice({ error: true, message: error.message, read: true })
       }
       return false
     } finally {
@@ -346,7 +348,12 @@ export default function StudentGroups() {
   const write = async (action, succeeded, form = null, about = undefined, opening = undefined) => {
     setBusy(true)
     setSending(form)
-    setNotice(null)
+    // #348 (2 December 2569, the owner's answer ก to both halves): the
+    // rename's press clears a read's refusal (#347) and keeps a removal's,
+    // which landed behind its dialog's cover and nobody has read. Every
+    // other write is pressed with the banner in sight, and clears it.
+    if (opening === undefined) setNotice(null)
+    else setNotice(shown => (shown?.error && !shown.read ? shown : null))
     const sent = onScreen.current
     try {
       await after(succeeded(await action), sent, about, opening)

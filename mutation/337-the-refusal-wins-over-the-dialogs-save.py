@@ -50,12 +50,12 @@ FILES = {
     'users': 'frontend/src/pages/Users.js',
 }
 
-SAYS_OVER = ('            setNotice(shown => (shown?.error ? shown : said))\n',
+SAYS_OVER = ('            setNotice(shown => (shown?.error && !shown.read ? shown : said))\n',
              '            setNotice(said)\n')
 
 # #341 (29 พ.ย. 2569): สองหน้าที่เป็นหน้าต่างลอยแล้วเอาการพักออก `else` หายไป บรรทัดพูด
 # เยื้องน้อยลงหนึ่งขั้น ความผิดคงเดิม · `Users.js` ยังวาดฟอร์มแทนรายการและยังพัก จึงคงรูปเดิม
-SAYS_OVER_AT_ONCE = ('          setNotice(shown => (shown?.error ? shown : said))\n',
+SAYS_OVER_AT_ONCE = ('          setNotice(shown => (shown?.error && !shown.read ? shown : said))\n',
                      '          setNotice(said)\n')
 
 MUTANTS = {

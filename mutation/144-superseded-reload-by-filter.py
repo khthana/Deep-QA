@@ -148,7 +148,7 @@ MUTANTS = {
     # through it did nothing - a mutant that stops the reload rather than one
     # that misses the filter (#203). `program` alone is left out, as the name says.
     'pairsprogramnotfollowed': ('pairs', REF,
-        '    onScreen.current = load\n  }, [page, report, poolRead])\n'),
+        '    onScreen.current = load\n  }, [page, poolRead])\n'),
     # Rubric: ตัวกรองหลักสูตร
     # Re-aimed 19 พ.ย. 2569 (#278), for the reason `pairs` was above: `load`
     # in `Rubrics.js` depends on `generation` (#198) and on `poolRead` (#276),
@@ -184,13 +184,16 @@ MUTANTS = {
     # name says is left out.
     # ข้อมูลการเปิดรายวิชา: ตัวกรองปีการศึกษา
     'offeringsyearnotfollowed': ('offerings', REF,
-        '    onScreen.current = load\n  }, [page, program, semester, report, poolRead, termsRead])\n'),
+        '    onScreen.current = load\n  }, [page, program, semester, poolRead, termsRead])\n'),
     # ข้อมูลการเปิดรายวิชา: ตัวกรองภาคการศึกษา
     'offeringssemesternotfollowed': ('offerings', REF,
-        '    onScreen.current = load\n  }, [page, program, year, report, poolRead, termsRead])\n'),
+        '    onScreen.current = load\n  }, [page, program, year, poolRead, termsRead])\n'),
+    # 2 ธ.ค. 2569 (#348): `load` ของรายวิชาในหลักสูตร ข้อมูลการเปิดรายวิชา และข้อมูลนักศึกษา
+    # ไม่เรียก `report` แล้ว จึงเอามันออกจากรายการของสี่ตัวนี้ตามโค้ด - ไม่ใช่ตัวกลายใหม่:
+    # `report` เป็น `useCallback` ที่รายการว่าง ตัวตนคงที่ การมีหรือไม่มีมันในรายการจึงไม่เคยสร้าง `load` ใหม่
     # ข้อมูลนักศึกษา: ตัวกรองหลักสูตร
     'studentsprogramnotfollowed': ('students', REF,
-        '    onScreen.current = load\n  }, [page, report])\n'),
+        '    onScreen.current = load\n  }, [page])\n'),
 }
 
 main(FILES, MUTANTS)

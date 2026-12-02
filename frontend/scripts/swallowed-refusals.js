@@ -72,7 +72,8 @@
  * - **A notice shape it cannot classify is a problem, not a pass** - but only
  *   in a function that also says a success sentence it *can* read. A
  *   `setNotice` whose argument is neither `null`, nor an object with `error`,
- *   nor a name bound to one, nor an updater holding one, is reported where it
+ *   nor a name bound to one, nor an updater holding one, nor an updater that
+ *   hands back only what was shown or `null` (#348), is reported where it
  *   sits in such a function. Where it is the function's only sentence, the
  *   function is not in the family and nothing is reported: that is how #337's
  *   updater went unseen for two tickets (#330), and the next shape can too.
@@ -373,6 +374,7 @@ function successSentences(fn) {
     const line = node.loc.start.line
     if (!argument) return
     if (argument.type === 'NullLiteral') return
+    if (FUNCTIONS.has(argument.type) && keepsOrClears(argument)) return
     const object =
       argument.type === 'ObjectExpression'
         ? argument
@@ -390,6 +392,29 @@ function successSentences(fn) {
     else if (flag !== 'true') unreadable.push(line)
   })
   return { says, unreadable }
+}
+
+/**
+ * Does this updater hand back only what was shown, or nothing? (#348, 2
+ * December 2569.) `shown => (shown?.error && !shown.read ? shown : null)` is a
+ * clearing with a condition - `setNotice(null)` for some notices and a no-op
+ * for the rest - and says no sentence, so it is read as `null` is. Before #348
+ * it was the only `setNotice` of its function and never reached this question;
+ * #348 put it in the same function as a success updater on five card screens,
+ * which reported it as a shape this script cannot classify. Read only where
+ * the body is an expression whose every branch through `?:` is the updater's
+ * own parameter or `null`; `&&`, `||` and anything else stay unreadable, the
+ * loud direction.
+ */
+function keepsOrClears(updater) {
+  const [param] = updater.params
+  if (!param || param.type !== 'Identifier') return false
+  const leaves = node => {
+    if (node.type === 'ConditionalExpression') return leaves(node.consequent) && leaves(node.alternate)
+    if (node.type === 'NullLiteral') return true
+    return node.type === 'Identifier' && node.name === param.name
+  }
+  return updater.body.type !== 'BlockStatement' && leaves(updater.body)
 }
 
 /**

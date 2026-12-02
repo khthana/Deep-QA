@@ -63,7 +63,7 @@ MUTANTS = {
         '      void setSavingOf\n'),
     # #337's mistake: the save's sentence written over a refusal nobody read.
     's325saysover': ('offerings',
-        '            setNotice(shown => (shown?.error ? shown : said))\n',
+        '            setNotice(shown => (shown?.error && !shown.read ? shown : said))\n',
         '            setNotice(said)\n'),
 }
 

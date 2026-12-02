@@ -666,7 +666,7 @@ export default function Users() {
             waiting.current = { ...waiting.current, held: true }
           } else {
             const said = waiting.current.said
-            setNotice(shown => (shown?.error ? shown : said))
+            setNotice(shown => (shown?.error && !shown.read ? shown : said))
           }
         }
       }
@@ -688,7 +688,9 @@ export default function Users() {
     } catch (error) {
       // A 401 already raises the shell's dialog; saying it again here would
       // put a banner behind that dialog.
-      if (isCurrent() && !error.expired) setNotice({ error: true, message: error.message })
+      // #348 (2 December 2569, the owner's answer ก): a read's refusal is
+      // marked, so that a later read which lands drops it for its sentence.
+      if (isCurrent() && !error.expired) setNotice({ error: true, message: error.message, read: true })
       return false
     } finally {
       if (isCurrent()) {
@@ -785,7 +787,7 @@ export default function Users() {
     // and whether an import can be the other half was not measured. Not
     // shown unreachable, so the clause stays.
     if (held.of === readOf(page, filters)) {
-      setNotice(shown => (shown?.error ? shown : held.said))
+      setNotice(shown => (shown?.error && !shown.read ? shown : held.said))
     }
     waiting.current = null
   }, [editing, page, filters])

@@ -64,7 +64,7 @@ USERS_SAYS_ITS_OWN = (
     '            waiting.current = { ...waiting.current, held: true }\n'
     '          } else {\n'
     '            const said = waiting.current.said\n'
-    '            setNotice(shown => (shown?.error ? shown : said))\n'
+    '            setNotice(shown => (shown?.error && !shown.read ? shown : said))\n'
     '          }\n'
     '        }\n'
 )
@@ -76,7 +76,7 @@ USERS_SAYS_ITS_OWN = (
 PLOS_SAYS_ITS_OWN = (
     '        if (waiting.current && waiting.current.of === program) {\n'
     '          const said = waiting.current.said\n'
-    '          setNotice(shown => (shown?.error ? shown : said))\n'
+    '          setNotice(shown => (shown?.error && !shown.read ? shown : said))\n'
     '        }\n'
 )
 
@@ -89,7 +89,7 @@ MUTANTS = {
         '            waiting.current = { ...waiting.current, held: true }\n'
         '          } else {\n'
         '            const said = waiting.current.said\n'
-        '            setNotice(shown => (shown?.error ? shown : said))\n'
+        '            setNotice(shown => (shown?.error && !shown.read ? shown : said))\n'
         '          }\n'
         '        }\n'),
     'usersneversays': ('users', USERS_SAYS_ITS_OWN, ''),
@@ -98,7 +98,7 @@ MUTANTS = {
     'plossaysanyread': ('plos', PLOS_SAYS_ITS_OWN,
         '        if (waiting.current) {\n'
         '          const said = waiting.current.said\n'
-        '          setNotice(shown => (shown?.error ? shown : said))\n'
+        '          setNotice(shown => (shown?.error && !shown.read ? shown : said))\n'
         '        }\n'),
     'plosneversays': ('plos', PLOS_SAYS_ITS_OWN, ''),
 }
