@@ -295,18 +295,21 @@ MUTANTS = {
     # Measured on 17 September 2569 (#139): with no read of the Offering at all,
     # row 1 dies at `openSubject`'s wait for that read, not at its assertion.
     # `139:offeringscreatedasksnothing` reads and does not draw, and dies at it.
+    # #355 (3 December 2569): re-aimed - the panel read after a save is a
+    # block since, so the mutant never enters it rather than deleting a line.
     "nolanding": ("page",
         "      if (showing.current === sent) {\n"
         "        waiting.current = { of: readOf(onPage.current, program, year, semester), said }\n"
         "      }\n"
         "      const drawing = onScreen.current\n"
         "      await drawing(() => onScreen.current === drawing)\n"
-        "      if (mine) await refresh(offering.id, ask)\n",
+        "      if (mine) {\n",
         "      if (showing.current === sent) {\n"
         "        waiting.current = { of: readOf(onPage.current, program, year, semester), said }\n"
         "      }\n"
         "      const drawing = onScreen.current\n"
-        "      await drawing(() => onScreen.current === drawing)\n"),
+        "      await drawing(() => onScreen.current === drawing)\n"
+        "      if (false) {\n"),
     # The confirmation dropped from the section removal: the button on the card
     # deletes. This is the mutant for the half of the eighth criterion that is
     # about being asked - a screen that removes on the first press passes every

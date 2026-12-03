@@ -771,13 +771,24 @@ export default function Offerings() {
     setWriting(true)
     try {
       const message = await work()
-      await refresh(offering.id, ask)
+      // #355 (3 December 2569), the owner's answer ข: the write went through,
+      // so a refusal of the read after it is the read's alone, marked `panel`,
+      // and the caller is told the write went through - the rename dialog
+      // closes, the add field empties. It fell into the write's `catch` until
+      // then and was said as the write's own refusal.
+      const drawn = await refresh(offering.id, ask).then(
+        () => true,
+        refused => {
+          if (!refused.expired) setNotice(saidBesideAWrite('panel', aboutOffering(offering, refused.message)))
+          return false
+        }
+      )
       // sentence-after-a-move: decided 1 October 2026, and named since
       // 21 ตุลาคม 2569 (#143) - the banner is about the write the person
       // ordered and not about the panel they are now looking at, so it is
       // drawn whichever panel that is and says which Offering it is of.
       // (#139, #141, #143)
-      if (message) {
+      if (message && drawn) {
         const said = { error: false, message: aboutOffering(offering, message) }
         setNotice(refuse ? keep(said) : said)
       }
@@ -857,7 +868,17 @@ export default function Offerings() {
       }
       const drawing = onScreen.current
       await drawing(() => onScreen.current === drawing)
-      if (mine) await refresh(offering.id, ask)
+      if (mine) {
+        // #355 (3 December 2569): and the Offering's panel read after a save
+        // that went through - the read's refusal, marked `panel`, and not the
+        // save's, which `refuse` would have said. Named, and only while that
+        // panel is still the one asked for (#139).
+        await refresh(offering.id, ask).catch(unopened => {
+          if (!unopened.expired && asked.current === ask) {
+            setNotice(saidBesideAWrite('panel', aboutOffering(offering, unopened.message)))
+          }
+        })
+      }
     } catch (error) {
       if (showing.current === sent) refuse(error)
     } finally {
@@ -977,7 +998,19 @@ export default function Offerings() {
           // กลับไปหน้ารายการ until the write answers.
           setNotice({ error: false, message: aboutOffering(viewing, 'ลบกลุ่มเรียนเรียบร้อยแล้ว') })
         }
-        await refresh(viewing.id, ask)
+        // #355 (3 December 2569): the removal went through, so the read's
+        // refusal is the read's, said over the sentence (the owner's answer
+        // ข) and marked `panel`, not left to the removal's `catch` - which
+        // read the panel a second time and, refused again, said the refusal
+        // twice. Named, and only for the panel still asked for: a refusal of
+        // a panel the person has moved on from does not land on the next
+        // (#139), the review of that day having found the way in.
+        const removedFrom = viewing
+        await refresh(removedFrom.id, ask).catch(refused => {
+          if (!refused.expired && asked.current === ask) {
+            setNotice(saidBesideAWrite('panel', aboutOffering(removedFrom, refused.message)))
+          }
+        })
       } else {
         await deleteOffering(removing.offering.id)
         setRemoving(null)

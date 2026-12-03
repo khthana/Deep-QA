@@ -389,19 +389,19 @@ MUTANTS = {
         "        setNotice(saidBesideAWrite('panel', error.message))\n      }\n      const drawing = onScreen.current\n      await drawing(() => onScreen.current === drawing)\n",
         "        setNotice(saidBesideAWrite('panel', error.message))\n      }\n      const drawing = onScreen.current\n      await drawing(() => true)\n"),
     # ข้อมูลการเปิดรายวิชา: เปิดรายวิชา
+    # #355 (3 December 2569): re-aimed without the panel read's line, which
+    # #355 turned into a block; the comparison it mutates is unchanged.
     'offeringssavestalewins': ('offerings',
         '      if (showing.current === sent) {\n'
         '        waiting.current = { of: readOf(onPage.current, program, year, semester), said }\n'
         '      }\n'
         '      const drawing = onScreen.current\n'
-        '      await drawing(() => onScreen.current === drawing)\n'
-        '      if (mine) await refresh(offering.id, ask)\n',
+        '      await drawing(() => onScreen.current === drawing)\n',
         '      if (showing.current === sent) {\n'
         '        waiting.current = { of: readOf(onPage.current, program, year, semester), said }\n'
         '      }\n'
         '      const drawing = onScreen.current\n'
-        '      await drawing(() => true)\n'
-        '      if (mine) await refresh(offering.id, ask)\n'),
+        '      await drawing(() => true)\n'),
     # ข้อมูลการเปิดรายวิชา: คัดลอก
     # #205 - as `studentssavestalewins`, the same branch one screen along.
     'offeringscopystalewins': ('offerings',
