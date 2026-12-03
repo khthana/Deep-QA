@@ -205,7 +205,8 @@ export default function Offerings() {
   // are unread, what `data` holds is the list of the programme that was left,
   // so it is not drawn under this one's name. The list says it is loading while
   // the terms are out, and draws nothing under a refusal of them - the refusal
-  // is what the screen says (`report`), and no read of the list is coming.
+  // is what the screen says (the terms effect's own `catch`, marked `terms` by
+  // #353), and no read of the list is coming.
   const termsRefused = program !== '' && !termsRead && termsRefusedOf === program
   // A refusal outranks `loading`, which no read lowers when `load` is never let
   // past its terms - on the first opening, and after a switch made while the
@@ -361,12 +362,15 @@ export default function Offerings() {
       // write's that is still on the banner rather than over it, and a second
       // refused read replacing the read's half. `Departments.js` carries the
       // reasons.
+      // #353 (3 December 2569): the terms read's refusal is a read's half
+      // too, so a list refusal replaces it as it would a read's, and pairs
+      // with the write's kept under `beside`.
       if (isCurrent() && !error.expired) {
         setNotice(shown => {
-          if (!shown?.error || shown.read) {
+          if (!shown?.error || shown.read || (shown.terms && !shown.beside)) {
             return { error: true, message: error.message, read: true }
           }
-          const wrote = shown.wrote ?? shown.message
+          const wrote = shown.wrote ?? shown.beside ?? shown.message
           return { error: true, message: `${wrote} ${error.message}`, wrote }
         })
       }
@@ -609,12 +613,28 @@ export default function Offerings() {
       .catch(error => {
         if (cancelled) return
         setTermsRefusedOf(program)
-        report(error)
+        // #353 (3 December 2569), the owner's two answers that day. ก: it
+        // counts as a read's refusal (#348), so a write ends it - the rename
+        // dialog's `keep` reads `terms`. ข: a list read that lands does not,
+        // because no list read reads the terms again, so it is marked `terms`
+        // and not `read`, which every landing in `load` already keeps. Said
+        // beside an unread write's refusal rather than over it (#339), the
+        // write's half under `beside`, so that no landing reads it as
+        // `wrote`; a second refusal of the terms replaces the first.
+        if (!error.expired) {
+          setNotice(shown => {
+            if (!shown?.error || shown.read || (shown.terms && !shown.beside)) {
+              return { error: true, message: error.message, terms: true }
+            }
+            const beside = shown.beside ?? shown.wrote ?? shown.message
+            return { error: true, message: `${beside} ${error.message}`, terms: true, beside }
+          })
+        }
       })
     return () => {
       cancelled = true
     }
-  }, [program, termsAsked, report])
+  }, [program, termsAsked])
 
   const nameOf = programId =>
     programs.find(entry => entry.program_id === programId)?.program_name_th ?? programId
@@ -715,7 +735,16 @@ export default function Offerings() {
     // and the row's button is not disabled, so a panel read refused after the
     // same button opened the panel again lands its list read under this
     // dialog (`351a`).
-    const keep = said => shown => (shown?.error && !shown.read ? shown : said)
+    // #353 (3 December 2569): and the terms read's half - `terms`, with the
+    // write's under `beside` - ends here too, the owner's answer ก.
+    const keep = said => shown =>
+      shown?.terms
+        ? shown.beside
+          ? { error: true, message: shown.beside }
+          : said
+        : shown?.error && !shown.read
+          ? shown
+          : said
     setNotice(refuse ? keep(null) : null)
     setWriting(true)
     try {

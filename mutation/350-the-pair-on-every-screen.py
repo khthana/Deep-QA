@@ -101,8 +101,9 @@ MUTANTS = {
     's350studentsreadover': ('students',
         '      if (isCurrent() && !error.expired) {\n        setNotice(shown => {\n          if (!shown?.error || shown.read) {\n            return { error: true, message: error.message, read: true }\n          }\n          const wrote = shown.wrote ?? shown.message\n          return { error: true, message: `${wrote} ${error.message}`, wrote }\n        })\n      }\n',
         '      if (isCurrent() && !error.expired) setNotice({ error: true, message: error.message, read: true })\n'),
+    # #353 (3 ธ.ค. 2569): `catch` ของ `load` อ่าน `terms` และ `beside` ด้วย ใส่ใน FROM ความผิดคงเดิม กวาดซ้ำใน #353
     's350offeringsreadover': ('offerings',
-        '      if (isCurrent() && !error.expired) {\n        setNotice(shown => {\n          if (!shown?.error || shown.read) {\n            return { error: true, message: error.message, read: true }\n          }\n          const wrote = shown.wrote ?? shown.message\n          return { error: true, message: `${wrote} ${error.message}`, wrote }\n        })\n      }\n',
+        '      if (isCurrent() && !error.expired) {\n        setNotice(shown => {\n          if (!shown?.error || shown.read || (shown.terms && !shown.beside)) {\n            return { error: true, message: error.message, read: true }\n          }\n          const wrote = shown.wrote ?? shown.beside ?? shown.message\n          return { error: true, message: `${wrote} ${error.message}`, wrote }\n        })\n      }\n',
         '      if (isCurrent() && !error.expired) setNotice({ error: true, message: error.message, read: true })\n'),
     's350departmentspairstays': ('departments',
         '          setNotice(shown => (shown?.wrote ? { error: true, message: shown.wrote } : shown))\n',

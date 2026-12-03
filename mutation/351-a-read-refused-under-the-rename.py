@@ -30,9 +30,10 @@ FILES = {
 
 MUTANTS = {
     # The code before #351: every refusal kept, a read's included.
+    # #353 (3 ธ.ค. 2569): `keep` มีกิ่งของ `terms` ก่อน เล็งใหม่ที่กิ่งเดิม ความผิดคงเดิม กวาดซ้ำใน #353
     's351keepsread': ('offerings',
-        '    const keep = said => shown => (shown?.error && !shown.read ? shown : said)\n',
-        '    const keep = said => shown => (shown?.error ? shown : said)\n'),
+        '        : shown?.error && !shown.read\n',
+        '        : shown?.error\n'),
 }
 
 if __name__ == '__main__':
