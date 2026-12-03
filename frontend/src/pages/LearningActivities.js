@@ -279,6 +279,9 @@ export default function LearningActivities() {
             addLabel="เพิ่มกิจกรรม"
             onAdd={() => {
               showing.current = {}
+              // #349: the banner is in front of the person here; only what
+              // lands behind the cover is kept for them (#348).
+              setNotice(null)
               setEditing('new')
             }}
           />
@@ -401,6 +404,9 @@ export default function LearningActivities() {
                               label={`แก้ไขกิจกรรม ${activity.activity_name}`}
                               onClick={() => {
                                 showing.current = {}
+                                // #349: the banner is in front of the person here; only what
+                                // lands behind the cover is kept for them (#348).
+                                setNotice(null)
                                 setEditing(activity)
                               }}
                             />

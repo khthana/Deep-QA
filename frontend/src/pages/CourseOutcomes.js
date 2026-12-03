@@ -301,6 +301,9 @@ export default function CourseOutcomes() {
             addLabel="เพิ่มผลการเรียนรู้รายวิชา"
             onAdd={() => {
               showing.current = {}
+              // #349: the banner is in front of the person here; only what
+              // lands behind the cover is kept for them (#348).
+              setNotice(null)
               setEditing('new')
             }}
           />
@@ -363,6 +366,9 @@ export default function CourseOutcomes() {
                       label={`แก้ไข ${clo.clo_number}`}
                       onClick={() => {
                         showing.current = {}
+                        // #349: the banner is in front of the person here; only what
+                        // lands behind the cover is kept for them (#348).
+                        setNotice(null)
                         setEditing(clo)
                       }}
                     />

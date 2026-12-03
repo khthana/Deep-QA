@@ -270,6 +270,9 @@ export default function AchievementCriteria() {
             addLabel="เพิ่มเกณฑ์การบรรลุผล"
             onAdd={() => {
               showing.current = {}
+              // #349: the banner is in front of the person here; only what
+              // lands behind the cover is kept for them (#348).
+              setNotice(null)
               setEditing('new')
             }}
           />
@@ -338,6 +341,9 @@ export default function AchievementCriteria() {
                       label={`แก้ไขข้อ ${criterion.criteria_no}`}
                       onClick={() => {
                         showing.current = {}
+                        // #349: the banner is in front of the person here; only what
+                        // lands behind the cover is kept for them (#348).
+                        setNotice(null)
                         setEditing(criterion)
                       }}
                     />

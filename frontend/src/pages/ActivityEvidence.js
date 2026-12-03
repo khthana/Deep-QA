@@ -293,6 +293,9 @@ export default function ActivityEvidence() {
             addLabel="แนบหลักฐาน"
             onAdd={() => {
               showing.current = {}
+              // #349: the banner is in front of the person here; only what
+              // lands behind the cover is kept for them (#348).
+              setNotice(null)
               setEditing('new')
             }}
           />
@@ -377,6 +380,9 @@ export default function ActivityEvidence() {
                       label={`แก้ไขหลักฐาน ${file.file_name}`}
                       onClick={() => {
                         showing.current = {}
+                        // #349: the banner is in front of the person here; only what
+                        // lands behind the cover is kept for them (#348).
+                        setNotice(null)
                         setEditing(file)
                       }}
                     />

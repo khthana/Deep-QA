@@ -263,6 +263,9 @@ export default function TeachingPlan() {
             addLabel="เพิ่มหัวข้อ"
             onAdd={() => {
               showing.current = {}
+              // #349: the banner is in front of the person here; only what
+              // lands behind the cover is kept for them (#348).
+              setNotice(null)
               setEditing('new')
             }}
           />
@@ -338,6 +341,9 @@ export default function TeachingPlan() {
                       label={`แก้ไขสัปดาห์ที่ ${week.week_no} · ${week.title}`}
                       onClick={() => {
                         showing.current = {}
+                        // #349: the banner is in front of the person here; only what
+                        // lands behind the cover is kept for them (#348).
+                        setNotice(null)
                         setEditing(week)
                       }}
                     />

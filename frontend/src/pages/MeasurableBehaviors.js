@@ -270,6 +270,9 @@ export default function MeasurableBehaviors() {
             addLabel="เพิ่มพฤติกรรมบ่งชี้"
             onAdd={() => {
               showing.current = {}
+              // #349: the banner is in front of the person here; only what
+              // lands behind the cover is kept for them (#348).
+              setNotice(null)
               setEditing('new')
             }}
           />
@@ -343,6 +346,9 @@ export default function MeasurableBehaviors() {
                       label={`แก้ไขข้อ ${behavior.behavior_no}`}
                       onClick={() => {
                         showing.current = {}
+                        // #349: the banner is in front of the person here; only what
+                        // lands behind the cover is kept for them (#348).
+                        setNotice(null)
                         setEditing(behavior)
                       }}
                     />

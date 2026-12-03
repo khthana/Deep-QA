@@ -619,6 +619,9 @@ export default function StudentGroups() {
                       label={`เปลี่ยนชื่อ ${group.group_name}`}
                       onClick={() => {
                         showing.current = {}
+                        // #349: the banner is in front of the person here; only what
+                        // lands behind the cover is kept for them (#348).
+                        setNotice(null)
                         setRenaming({
                           group_id: group.group_id,
                           name: group.group_name,

@@ -92,7 +92,10 @@ export default function SectionsPanel({
   // reads a file's `<Notice>`s, and one drawn through a component is a banner
   // it cannot see - moving it read that screen's hold as one under a cover,
   // which it is not, the panel still being drawn in place of the list (#343,
-  // 2 December 2569). A setter, so the effects below run once per change.
+  // 2 December 2569). Called from an effect keyed on it, so it has to keep
+  // its identity: the page hands a `useCallback` that also clears the banner
+  // as the dialog opens (#349, 3 December 2569) - a new function each render
+  // would clear it on every render the dialog is up.
   onDialog,
 }) {
   const [adding, setAdding] = useState('')

@@ -238,6 +238,16 @@ export default function Offerings() {
   // Whether `<SectionsPanel>`'s rename dialog is up, which that panel says
   // (#343): the page's banner stands down behind it.
   const [sectionDialog, setSectionDialog] = useState(false)
+  // #349 (3 December 2569, the owner's answer ก): the rename dialog opening
+  // clears the banner - what is on it is in front of the person when they
+  // press, and only what lands behind the cover is kept for them (#343,
+  // #348). Memoised because `SectionsPanel` calls it from an effect keyed on
+  // it: a new identity each render would clear the banner on every render
+  // the dialog is up, refusals that landed behind it included.
+  const onSectionDialog = useCallback(open => {
+    if (open) setNotice(null)
+    setSectionDialog(open)
+  }, [])
 
   const report = useCallback(error => {
     // A 401 already raises the shell's dialog; saying it again here would put a
@@ -929,7 +939,7 @@ export default function Offerings() {
         {/* #343 - down behind the panel's rename dialog (#341's answer ข). */}
         {!sectionDialog && <Notice notice={notice} />}
         <SectionsPanel
-          onDialog={setSectionDialog}
+          onDialog={onSectionDialog}
           offering={viewing}
           programName={
             programs.find(entry => entry.program_id === viewing.program_id)?.program_name_th
