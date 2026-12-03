@@ -697,7 +697,15 @@ export default function Offerings() {
     // - a removal or a teacher save answered after the dialog opened - has
     // not been read, and is neither cleared by the press nor written over by
     // the sentence below. Every other write clears as it always did.
-    const keep = said => shown => (shown?.error ? shown : said)
+    //
+    // #351 (3 December 2569): a read's refusal is not kept - the card
+    // screens' shape (#348), a later write ending it. The way in, found by the
+    // review that day after a first reading had dated it unreachable:
+    // `openSections`' `catch` reads the list again whichever press is current,
+    // and the row's button is not disabled, so a panel read refused after the
+    // same button opened the panel again lands its list read under this
+    // dialog (`351a`).
+    const keep = said => shown => (shown?.error && !shown.read ? shown : said)
     setNotice(refuse ? keep(null) : null)
     setWriting(true)
     try {
