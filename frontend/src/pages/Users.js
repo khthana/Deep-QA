@@ -690,7 +690,22 @@ export default function Users() {
       // put a banner behind that dialog.
       // #348 (2 December 2569, the owner's answer ก): a read's refusal is
       // marked, so that a later read which lands drops it for its sentence.
-      if (isCurrent() && !error.expired) setNotice({ error: true, message: error.message, read: true })
+      // #339 (3 December 2569, the owner's answer ก): a write's refusal that
+      // landed behind the form dialog has been read by nobody, so a read's
+      // refusal arriving after it is said beside it rather than over it. The
+      // pair is not marked `read`: half of it is a write's, which a later
+      // read that lands must not drop (#348). It keeps the write's sentence
+      // in `wrote`, so a second refused read replaces the read's half rather
+      // than adding a third sentence (review of 3 December 2569).
+      if (isCurrent() && !error.expired) {
+        setNotice(shown => {
+          if (!shown?.error || shown.read) {
+            return { error: true, message: error.message, read: true }
+          }
+          const wrote = shown.wrote ?? shown.message
+          return { error: true, message: `${wrote} ${error.message}`, wrote }
+        })
+      }
       return false
     } finally {
       if (isCurrent()) {
@@ -780,12 +795,11 @@ export default function Users() {
     const held = waiting.current
     if (!held?.held) return
     // #337 - the refusal wins here too, for the same reason as in `load`.
-    // Untested, 28 November 2569 (#339): no row of `337a` comes this way. A
-    // refusal and a held sentence would both have to land inside one opening
-    // of the form; `writing` is page-wide and a save hands its sentence over
-    // only for the opening that sent it, but `importing` is a flag of its own
-    // and whether an import can be the other half was not measured. Not
-    // shown unreachable, so the clause stays.
+    // Untested from 28 November 2569 until #339 (3 December 2569) measured
+    // the way in the ticket pointed at: `importing` is a flag of its own, so
+    // a removal refused behind its ยกเลิก and an import whose answer is
+    // outside the filter land inside one opening of the add dialog. `339a`
+    // row 4 holds it.
     if (held.of === readOf(page, filters)) {
       setNotice(shown => (shown?.error && !shown.read ? shown : held.said))
     }
