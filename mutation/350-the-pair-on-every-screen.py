@@ -119,12 +119,16 @@ MUTANTS = {
     's350plospairstays': ('plos',
         '          setNotice(shown => (shown?.wrote ? { error: true, message: shown.wrote } : shown))\n',
         ''),
+    # #352 (3 ธ.ค. 2569): บรรทัดเดียวกันอยู่ในกิ่งที่ฝากด้วย สมอจึงพาบรรทัดถัดไปของกิ่งที่พูดมา ความผิดคงเดิม
     's350userspairstays': ('users',
-        '            setNotice(shown => (shown?.wrote ? { error: true, message: shown.wrote } : shown))\n',
-        ''),
+        '            setNotice(shown => (shown?.wrote ? { error: true, message: shown.wrote } : shown))\n'
+        '            setNotice(shown => (shown?.error && !shown.read ? shown : said))\n',
+        '            setNotice(shown => (shown?.error && !shown.read ? shown : said))\n'),
+    # #352 (3 ธ.ค. 2569): บรรทัดเดียวกันอยู่ในกิ่งที่ฝากด้วย สมอจึงพาบรรทัดถัดไปของกิ่งที่พูดมา ความผิดคงเดิม
     's350offeringspairstays': ('offerings',
-        '            setNotice(shown => (shown?.wrote ? { error: true, message: shown.wrote } : shown))\n',
-        ''),
+        '            setNotice(shown => (shown?.wrote ? { error: true, message: shown.wrote } : shown))\n'
+        '            setNotice(shown => (shown?.error && !shown.read ? shown : said))\n',
+        '            setNotice(shown => (shown?.error && !shown.read ? shown : said))\n'),
 }
 
 if __name__ == '__main__':

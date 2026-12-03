@@ -332,9 +332,14 @@ export default function Offerings() {
         // cover, and the person reads it when the dialog goes. The refusal
         // wins over it (#337): the sentence is read out of the ref before the
         // updater, because the `finally` below clears the ref first.
+        // #352 (3 December 2569): the held branch drops the read's half too -
+        // a read that lands under the panel has landed (`Users.js` carries the
+        // way in the review found). Copied with no row, as `Students.js`' line
+        // was (#350).
         if (waiting.current && waiting.current.of === key) {
           if (listReplaced.current) {
             waiting.current = { ...waiting.current, held: true }
+            setNotice(shown => (shown?.wrote ? { error: true, message: shown.wrote } : shown))
           } else {
             const said = waiting.current.said
             // #350 (3 December 2569): this read landed, so the read's half of
@@ -522,6 +527,11 @@ export default function Offerings() {
   // with the hold.
   // The refusal wins here too (#337), untested: nothing reaches a held
   // sentence on this screen at all, the panel's window being the net above.
+  //
+  // #352 (3 December 2569): no #350 line here, on purpose - a read's half
+  // still on the banner when this runs was refused after the last read that
+  // landed, every landing dropping it in `load`, so it is owed. `Users.js`
+  // carries the reason and `352a` the rows.
   useEffect(() => {
     if (viewing) return
     const held = waiting.current

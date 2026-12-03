@@ -665,9 +665,14 @@ export default function Users() {
         // half of #339's pair - this read has landed, and the write's half stays
         // until it is read (#348's rule, applied to the pair). Up here so the
         // mutants that quote the block quote no comment (#121).
+        // #352 (3 December 2569): and in the held branch too - a read that
+        // lands under the dialog has landed, whether or not its sentence waits.
+        // Found by the review that day: a second read of the same key re-held
+        // the sentence and left a half older than itself on the banner.
         if (waiting.current && waiting.current.of === key) {
           if (formShown.current) {
             waiting.current = { ...waiting.current, held: true }
+            setNotice(shown => (shown?.wrote ? { error: true, message: shown.wrote } : shown))
           } else {
             const said = waiting.current.said
             setNotice(shown => (shown?.wrote ? { error: true, message: shown.wrote } : shown))
@@ -805,6 +810,12 @@ export default function Users() {
     // a removal refused behind its ยกเลิก and an import whose answer is
     // outside the filter land inside one opening of the add dialog. `339a`
     // row 4 holds it.
+    //
+    // #352 (3 December 2569): no #350 line here, on purpose. A read's half
+    // still on the banner when this runs was refused after the last read that
+    // landed - every landing under the dialog drops it in `load` (`352a`
+    // row 2) - so it is owed, and dropping it here would drop that one
+    // (`352a` row 1).
     if (held.of === readOf(page, filters)) {
       setNotice(shown => (shown?.error && !shown.read ? shown : held.said))
     }

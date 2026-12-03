@@ -62,6 +62,7 @@ USERS_SAYS_ITS_OWN = (
     '        if (waiting.current && waiting.current.of === key) {\n'
     '          if (formShown.current) {\n'
     '            waiting.current = { ...waiting.current, held: true }\n'
+    '            setNotice(shown => (shown?.wrote ? { error: true, message: shown.wrote } : shown))\n'
     '          } else {\n'
     '            const said = waiting.current.said\n'
     '            setNotice(shown => (shown?.wrote ? { error: true, message: shown.wrote } : shown))\n'
@@ -75,6 +76,7 @@ USERS_SAYS_ITS_OWN = (
 # หนึ่งมัตแตนต์ฆ่าหลายแถวคือหลายข้ออ้างเรื่องการไปถึง ไม่ใช่ข้อเดียวนับซ้ำ (#191)
 # #323 (29 พ.ย. 2569) เล็งใหม่อย่างของ Users ใน #337 - ประโยคพูดผ่าน updater ความผิดของสองตัวคงเดิม
 # #350 (3 ธ.ค. 2569) บรรทัดใหม่ที่ตัดครึ่งของการโหลดจากคู่ ใส่ใน FROM และ TO ของ Users และ Plos ความผิดคงเดิม กวาดซ้ำใน #350
+# #352 (3 ธ.ค. 2569) บรรทัดเดียวกันในกิ่งที่ฝากของ Users ใส่ใน FROM และ TO ความผิดคงเดิม กวาดซ้ำใน #352
 PLOS_SAYS_ITS_OWN = (
     '        if (waiting.current && waiting.current.of === program) {\n'
     '          const said = waiting.current.said\n'
@@ -90,6 +92,7 @@ MUTANTS = {
         '        if (waiting.current) {\n'
         '          if (formShown.current) {\n'
         '            waiting.current = { ...waiting.current, held: true }\n'
+        '            setNotice(shown => (shown?.wrote ? { error: true, message: shown.wrote } : shown))\n'
         '          } else {\n'
         '            const said = waiting.current.said\n'
         '            setNotice(shown => (shown?.wrote ? { error: true, message: shown.wrote } : shown))\n'
