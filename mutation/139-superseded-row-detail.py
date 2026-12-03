@@ -409,9 +409,11 @@ MUTANTS = {
         '      if (asked.current === ask) setViewing(offering)\n',
         '      if (asked.current !== null) setViewing(offering)\n'),
     # Offering: the refusal of a panel somebody moved on from lands anyway
+    # #354 (3 December 2569): re-aimed - the refusal is said through
+    # `saidBesideAWrite` since, under the same comparison.
     'offeringsrefusallands': ('offerings',
-        '      if (asked.current === ask) report(error)\n',
-        '      if (asked.current !== null) report(error)\n'),
+        '      if (asked.current === ask && !error.expired) {\n',
+        '      if (asked.current !== null && !error.expired) {\n'),
     # Offering: เปิดรายวิชา leaves the last panel standing
     'offeringsformkeepsask': ('offerings',
         '              asked.current = null\n'

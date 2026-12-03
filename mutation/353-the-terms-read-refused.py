@@ -35,50 +35,34 @@ FILES = {
 }
 
 MUTANTS = {
-    # The code before #353: unmarked, through `report`.
+    # The code before #353: unmarked, through `report`. Re-aimed by #354
+    # (3 December 2569) when the updater became `saidBesideAWrite`.
     's353termsunmarked': ('screen',
-        '        if (!error.expired) {\n'
-        '          setNotice(shown => {\n'
-        '            if (!shown?.error || shown.read || (shown.terms && !shown.beside)) {\n'
-        '              return { error: true, message: error.message, terms: true }\n'
-        '            }\n'
-        '            const beside = shown.beside ?? shown.wrote ?? shown.message\n'
-        '            return { error: true, message: `${beside} ${error.message}`, terms: true, beside }\n'
-        '          })\n'
-        '        }\n'
-        '      })\n'
-        '    return () => {\n',
-        '        report(error)\n'
-        '      })\n'
-        '    return () => {\n'),
+        "        if (!error.expired) setNotice(saidBesideAWrite('terms', error.message))\n",
+        '        report(error)\n'),
     # Marked, but written over an unread write's refusal - #339's mistake.
+    # Re-aimed by #354 (3 December 2569), as above.
     's353termsoverwrite': ('screen',
-        '        if (!error.expired) {\n'
-        '          setNotice(shown => {\n'
-        '            if (!shown?.error || shown.read || (shown.terms && !shown.beside)) {\n'
-        '              return { error: true, message: error.message, terms: true }\n'
-        '            }\n'
-        '            const beside = shown.beside ?? shown.wrote ?? shown.message\n'
-        '            return { error: true, message: `${beside} ${error.message}`, terms: true, beside }\n'
-        '          })\n'
-        '        }\n'
-        '      })\n'
-        '    return () => {\n',
-        '        if (!error.expired) {\n'
-        '          setNotice({ error: true, message: error.message, terms: true })\n'
-        '        }\n'
-        '      })\n'
-        '    return () => {\n'),
+        "        if (!error.expired) setNotice(saidBesideAWrite('terms', error.message))\n",
+        '        if (!error.expired) setNotice({ error: true, message: error.message, terms: true })\n'),
     # Answer ก alone - marked `read`, which a list read that lands ends: the
     # fork the review found, and answer ข's declined option made to run (#48).
+    # #354 (3 December 2569): re-aimed when the updater became
+    # `saidBesideAWrite` - the first shape made to run whole, `read` alone and
+    # `wrote` beside a write's, which is what a list read that lands ends.
+    # Wider than the line it replaced, which marked only the lone branch:
+    # it kills `353a` row 4 as well (sheet of #354).
     's353listendsterms': ('screen',
-        '              return { error: true, message: error.message, terms: true }\n',
-        '              return { error: true, message: error.message, read: true }\n'),
+        "        if (!error.expired) setNotice(saidBesideAWrite('terms', error.message))\n",
+        '        if (!error.expired) setNotice(shown => (shown?.error && !shown.read ? { error: true, message: `${shown.message} ${error.message}`, wrote: shown.message } : { error: true, message: error.message, read: true }))\n'),
     # `keep` without its `terms` branch: a write does not end the terms read's
     # refusal - answer ก's declined option made to run (#48).
+    # #354 (3 December 2569): `keep` reads both marks through
+    # `outlivesTheList`; this one keeps
+    # the panel's branch.
     's353keepkeepsterms': ('screen',
-        '      shown?.terms\n',
-        '      false\n'),
+        '      outlivesTheList(shown)\n',
+        '      shown?.panel\n'),
 }
 
 if __name__ == '__main__':

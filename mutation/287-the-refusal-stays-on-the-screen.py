@@ -100,8 +100,14 @@ MUTANTS = {
         "      report(wasSection ? { message: 'เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง' } : error)\n"),
     # The refused section's card dropped from the panel instead of the panel
     # being read back. `refresh` and `ask` stay referenced by the success path.
+    # #354 (3 December 2569): re-aimed - the read-back's refusal is said
+    # beside the removal's since, so the block it replaces is five lines.
     "s287cardtakenaway": ("page",
-        "      if (wasSection && viewing) await refresh(viewing.id, ask).catch(report)\n",
+        "      if (wasSection && viewing) {\n"
+        "        await refresh(viewing.id, ask).catch(again => {\n"
+        "          if (!again.expired) setNotice(saidBesideAWrite('panel', again.message))\n"
+        "        })\n"
+        "      }\n",
         "      if (wasSection && viewing) {\n"
         "        const gone = removing.section.section_id\n"
         "        setViewing(v => ({ ...v, sections: v.sections.filter(s => s.section_id !== gone) }))\n"

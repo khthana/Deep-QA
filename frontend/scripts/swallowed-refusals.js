@@ -77,6 +77,10 @@
  *   sits in such a function. Where it is the function's only sentence, the
  *   function is not in the family and nothing is reported: that is how #337's
  *   updater went unseen for two tickets (#330), and the next shape can too.
+ *   Since #354 (3 December 2569) a call to an updater maker declared in the
+ *   same file reads as a refusal where every object that maker's updater can
+ *   hand back says `error: true` (`refusalMakers` below) - `Offerings.js`'
+ *   `saidBesideAWrite`, which was red here as a shape it could not classify.
  * - **Whether an updater *returns* the sentence it holds** (#330). Any success
  *   object, or name bound to one, anywhere in its body counts, so an updater
  *   that builds one and hands back something else reads as saying it - and so
@@ -358,7 +362,7 @@ function errorFlag(object) {
  * as well as to `setNotice`, and a census that read only object literals would
  * call that function silent — it is the site the hand walk found last.
  */
-function successSentences(fn) {
+function successSentences(fn, refusers = new Set()) {
   const bound = new Map()
   walk(fn.body, node => {
     if (node.type !== 'VariableDeclarator' || node.id.type !== 'Identifier') return
@@ -375,6 +379,12 @@ function successSentences(fn) {
     if (!argument) return
     if (argument.type === 'NullLiteral') return
     if (FUNCTIONS.has(argument.type) && keepsOrClears(argument)) return
+    if (
+      argument.type === 'CallExpression' &&
+      argument.callee.type === 'Identifier' &&
+      refusers.has(argument.callee.name)
+    )
+      return
     const object =
       argument.type === 'ObjectExpression'
         ? argument
@@ -392,6 +402,46 @@ function successSentences(fn) {
     else if (flag !== 'true') unreadable.push(line)
   })
   return { says, unreadable }
+}
+
+/**
+ * The updater makers this file declares at its top level whose every possible
+ * answer is a refusal (#354, 3 December 2569): `const make = (...) => shown =>
+ * …` where each object the inner function can return - its expression body,
+ * or each `return` in its block, through `?:` - is a literal saying
+ * `error: true`. A call to one is a refusal and not an unreadable shape. A
+ * branch returning anything else, a maker declared inside a component, or one
+ * imported from another file stays unreadable, the loud direction.
+ */
+function refusalMakers(program) {
+  const leaves = node =>
+    node.type === 'ConditionalExpression'
+      ? [...leaves(node.consequent), ...leaves(node.alternate)]
+      : [node]
+  const makers = new Set()
+  for (const statement of program.body) {
+    if (statement.type !== 'VariableDeclaration') continue
+    for (const declarator of statement.declarations) {
+      const outer = declarator.init
+      if (declarator.id.type !== 'Identifier' || !outer || !FUNCTIONS.has(outer.type)) continue
+      const inner = outer.body
+      if (!inner || !FUNCTIONS.has(inner.type)) continue
+      const answers = []
+      if (inner.body.type !== 'BlockStatement') answers.push(...leaves(inner.body))
+      else
+        walk(inner.body, (node, parents) => {
+          if (node.type !== 'ReturnStatement') return
+          if (parents.some(parent => parent !== inner && FUNCTIONS.has(parent.type))) return
+          answers.push(...(node.argument ? leaves(node.argument) : [node]))
+        })
+      if (
+        answers.length &&
+        answers.every(answer => answer.type === 'ObjectExpression' && errorFlag(answer) === 'true')
+      )
+        makers.add(declarator.id.name)
+    }
+  }
+  return makers
 }
 
 /**
@@ -495,6 +545,7 @@ function examine(code) {
   const ast = parser.parse(code, { sourceType: 'module', plugins: ['jsx'] })
   const comments = ast.comments || []
   const swallowing = swallowingNames(ast.program)
+  const refusers = refusalMakers(ast.program)
 
   const sites = []
   const unreadable = []
@@ -508,7 +559,7 @@ function examine(code) {
     if (!call || call.type !== 'CallExpression' || call.callee.type !== 'Identifier') return
     if (!swallowing.has(call.callee.name)) return
 
-    const { says, unreadable: shapes } = successSentences(fn)
+    const { says, unreadable: shapes } = successSentences(fn, refusers)
     if (!says.length) return
     speaking.add(fn.start)
     for (const line of shapes) if (!unreadable.includes(line)) unreadable.push(line)

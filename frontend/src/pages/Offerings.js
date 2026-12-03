@@ -159,6 +159,28 @@ const HANDED_ON = 'handed-on'
 const aboutOffering = (offering, sentence) =>
   `${sentence} (รายวิชา ${offering.subject_name_th} ภาคการศึกษา ${termLabel(offering)})`
 
+/**
+ * A read's refusal that no list read ends, because no list read reads again
+ * what it is about: the terms (`terms`, #353) and the panel read back after a
+ * section write (`panel`, #354). A write ends it - the rename dialog's `keep`,
+ * #348's answer ก - and a list read that lands keeps it, the owner's answers
+ * of 3 December 2569 to both tickets.
+ */
+const outlivesTheList = shown => Boolean(shown?.terms || shown?.panel)
+
+/**
+ * Says such a refusal beside a write's refusal nobody has read rather than
+ * over it (#339), the write's half under `beside` so that no landing reads it
+ * as `wrote`. One said alone replaces another said alone.
+ */
+const saidBesideAWrite = (mark, message) => shown => {
+  if (!shown?.error || shown.read || (outlivesTheList(shown) && !shown.beside)) {
+    return { error: true, message, [mark]: true }
+  }
+  const beside = shown.beside ?? shown.wrote ?? shown.message
+  return { error: true, message: `${beside} ${message}`, [mark]: true, beside }
+}
+
 export default function Offerings() {
   const [page, setPage] = useState(1)
   const [chosen, setChosen] = useState('')
@@ -263,7 +285,10 @@ export default function Offerings() {
    * Offering. (The list's own reads went through it until #348, 2 December
    * 2569, which wrote their refusal in `load` so as to mark it a read's.) Only a section write's two
    * refusals are named, which are the write's own and the read-back that
-   * follows it, both of them about the Offering the press was made on.
+   * follows it, both of them about the Offering the press was made on. Since
+   * #354 (3 December 2569) the read-back's is named in place, where it is said
+   * beside the write's through `saidBesideAWrite`, and the write's alone comes
+   * here.
    *
    * The `expired` rule is `report`'s and is kept: a 401 raises the shell's
    * dialog, and a banner behind that dialog is a sentence nobody reads.
@@ -364,10 +389,11 @@ export default function Offerings() {
       // reasons.
       // #353 (3 December 2569): the terms read's refusal is a read's half
       // too, so a list refusal replaces it as it would a read's, and pairs
-      // with the write's kept under `beside`.
+      // with the write's kept under `beside`. #354 (3 December 2569): and the
+      // panel's.
       if (isCurrent() && !error.expired) {
         setNotice(shown => {
-          if (!shown?.error || shown.read || (shown.terms && !shown.beside)) {
+          if (!shown?.error || shown.read || (outlivesTheList(shown) && !shown.beside)) {
             return { error: true, message: error.message, read: true }
           }
           const wrote = shown.wrote ?? shown.beside ?? shown.message
@@ -614,22 +640,10 @@ export default function Offerings() {
         if (cancelled) return
         setTermsRefusedOf(program)
         // #353 (3 December 2569), the owner's two answers that day. ก: it
-        // counts as a read's refusal (#348), so a write ends it - the rename
-        // dialog's `keep` reads `terms`. ข: a list read that lands does not,
-        // because no list read reads the terms again, so it is marked `terms`
-        // and not `read`, which every landing in `load` already keeps. Said
-        // beside an unread write's refusal rather than over it (#339), the
-        // write's half under `beside`, so that no landing reads it as
-        // `wrote`; a second refusal of the terms replaces the first.
-        if (!error.expired) {
-          setNotice(shown => {
-            if (!shown?.error || shown.read || (shown.terms && !shown.beside)) {
-              return { error: true, message: error.message, terms: true }
-            }
-            const beside = shown.beside ?? shown.wrote ?? shown.message
-            return { error: true, message: `${beside} ${error.message}`, terms: true, beside }
-          })
-        }
+        // counts as a read's refusal (#348), so a write ends it. ข: a list
+        // read that lands does not, so it is marked `terms` and not `read`,
+        // which every landing in `load` already keeps (`saidBesideAWrite`).
+        if (!error.expired) setNotice(saidBesideAWrite('terms', error.message))
       })
     return () => {
       cancelled = true
@@ -683,7 +697,14 @@ export default function Offerings() {
     try {
       await refresh(offering.id, ask)
     } catch (error) {
-      if (asked.current === ask) report(error)
+      // #354 (3 December 2569): a read's refusal, marked `panel`. No dialog
+      // is over it - the row's button is on the list, and the panel is drawn
+      // only by the current press, which is this refused one - but the list
+      // read below can be refused too, and an unmarked refusal was paired with
+      // that one as if it were a write's rather than replaced (#350).
+      if (asked.current === ask && !error.expired) {
+        setNotice(saidBesideAWrite('panel', error.message))
+      }
       const drawing = onScreen.current
       await drawing(() => onScreen.current === drawing)
     } finally {
@@ -737,8 +758,9 @@ export default function Offerings() {
     // dialog (`351a`).
     // #353 (3 December 2569): and the terms read's half - `terms`, with the
     // write's under `beside` - ends here too, the owner's answer ก.
+    // #354 (3 December 2569): and the panel read's, `panel`.
     const keep = said => shown =>
-      shown?.terms
+      outlivesTheList(shown)
         ? shown.beside
           ? { error: true, message: shown.beside }
           : said
@@ -767,10 +789,13 @@ export default function Offerings() {
       // The panel is read back even after a refusal: a 409 on one section says
       // nothing about the state of the others, and leaving a stale panel on the
       // screen under an error banner is how #91 was reported.
+      // #354 (3 December 2569): the read-back's refusal is said beside the
+      // write's rather than over it (#339) - the person was told only that the
+      // panel could not be read, and not that their write did not go through.
       try {
         await refresh(offering.id, ask)
       } catch (again) {
-        reportAbout(offering, again)
+        if (!again.expired) setNotice(saidBesideAWrite('panel', aboutOffering(offering, again.message)))
       }
       return false
     } finally {
@@ -990,7 +1015,13 @@ export default function Offerings() {
       const wasSection = removing.kind === 'section'
       setRemoving(null)
       report(error)
-      if (wasSection && viewing) await refresh(viewing.id, ask).catch(report)
+      // #354 (3 December 2569): the removal's read-back's refusal is said
+      // beside the removal's rather than over it (#339), marked `panel`.
+      if (wasSection && viewing) {
+        await refresh(viewing.id, ask).catch(again => {
+          if (!again.expired) setNotice(saidBesideAWrite('panel', again.message))
+        })
+      }
     } finally {
       setWriting(false)
     }

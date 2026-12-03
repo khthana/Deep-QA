@@ -324,6 +324,36 @@ test('an updater that hands back something else beside its parameter stays unrea
   assert.equal(found.unreadable.length, 1)
 })
 
+test('a call to a maker whose every answer is a refusal is no unreadable shape - #354', () => {
+  const found = examine(`
+    ${SWALLOWS}
+    const besideAWrite = (mark, message) => shown => {
+      if (!shown?.error) return { error: true, message, [mark]: true }
+      return shown.read ? { error: true, message } : { error: true, message: shown.message + message }
+    }
+    const save = async draft => {
+      await createRow(draft).catch(again => setNotice(besideAWrite('panel', again.message)))
+      await load(() => true)
+      setNotice({ error: false, message: 'saved' })
+    }
+  `)
+  assert.equal(found.sites.length, 1)
+  assert.equal(found.unreadable.length, 0)
+})
+
+test('a maker with one answer that is not a refusal stays unreadable', () => {
+  const found = examine(`
+    ${SWALLOWS}
+    const besideAWrite = message => shown => (shown?.error ? { error: true, message } : shown)
+    const save = async draft => {
+      setNotice(besideAWrite('refused'))
+      await load(() => true)
+      setNotice({ error: false, message: 'saved' })
+    }
+  `)
+  assert.equal(found.unreadable.length, 1)
+})
+
 test('clearing the notice says nothing about success', () => {
   assert.deepEqual(
     sites(`

@@ -383,9 +383,11 @@ MUTANTS = {
         '      const reader = onScreen.current\n'
         '      await reader(() => true)\n'),
     # ข้อมูลการเปิดรายวิชา: กลุ่มเรียนและผู้สอน ที่ถูกปฏิเสธ
+    # #354 (3 December 2569): re-aimed on the line the refusal is said with
+    # since; the comparison it mutates is unchanged.
     'offeringsrefusalstalewins': ('offerings',
-        '      if (asked.current === ask) report(error)\n      const drawing = onScreen.current\n      await drawing(() => onScreen.current === drawing)\n',
-        '      if (asked.current === ask) report(error)\n      const drawing = onScreen.current\n      await drawing(() => true)\n'),
+        "        setNotice(saidBesideAWrite('panel', error.message))\n      }\n      const drawing = onScreen.current\n      await drawing(() => onScreen.current === drawing)\n",
+        "        setNotice(saidBesideAWrite('panel', error.message))\n      }\n      const drawing = onScreen.current\n      await drawing(() => true)\n"),
     # ข้อมูลการเปิดรายวิชา: เปิดรายวิชา
     'offeringssavestalewins': ('offerings',
         '      if (showing.current === sent) {\n'
