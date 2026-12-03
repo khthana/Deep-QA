@@ -177,7 +177,7 @@ MUTANTS = {
     # Re-aimed 22 Sep 2569 (#151): the failed load no longer clears `data`,
     # so the line this quoted is gone; the notice is what it swallows.
     "swallowrefusal": ("screen",
-                       "        if (!error.expired) setNotice({ error: true, message: error.message, read: true })",
+                       "        if (!error.expired) {\n          setNotice(shown => {\n            if (!shown?.error || shown.read) {\n              return { error: true, message: error.message, read: true }\n            }\n            const wrote = shown.wrote ?? shown.message\n            return { error: true, message: `${wrote} ${error.message}`, wrote }\n          })\n        }",
                        ""),
     # The unknown-CLO refusal answers with the wrong sentence - the Section's
     # instead of the CLO's. Kills row 8 at `getByText(cloNotFound)` and leaves

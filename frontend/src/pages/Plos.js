@@ -184,10 +184,15 @@ export default function Plos() {
       // landed while the form dialog covered the banner has been read by
       // nobody. The sentence is read out of the ref before the updater,
       // because the `finally` below clears the ref before React runs it.
+      // #350 (3 December 2569): the first `setNotice` below drops the read's
+      // half of #339's pair - this read has landed, and the write's half stays
+      // until it is read (#348's rule, applied to the pair). Up here so the
+      // mutants that quote the block quote no comment (#121).
       if (isCurrent()) {
         setPlos(rows)
         if (waiting.current && waiting.current.of === program) {
           const said = waiting.current.said
+          setNotice(shown => (shown?.wrote ? { error: true, message: shown.wrote } : shown))
           setNotice(shown => (shown?.error && !shown.read ? shown : said))
         }
       }
@@ -205,7 +210,19 @@ export default function Plos() {
     } catch (error) {
       // #348 (2 December 2569, the owner's answer ก): a read's refusal is
       // marked, so that a later read which lands drops it for its sentence.
-      if (isCurrent() && !error.expired) setNotice({ error: true, message: error.message, read: true })
+      // #350 (3 December 2569): #339's pair - a read's refusal said beside a
+      // write's that is still on the banner rather than over it, and a second
+      // refused read replacing the read's half. `Departments.js` carries the
+      // reasons.
+      if (isCurrent() && !error.expired) {
+        setNotice(shown => {
+          if (!shown?.error || shown.read) {
+            return { error: true, message: error.message, read: true }
+          }
+          const wrote = shown.wrote ?? shown.message
+          return { error: true, message: `${wrote} ${error.message}`, wrote }
+        })
+      }
       return false
     } finally {
       if (isCurrent()) {

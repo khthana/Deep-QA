@@ -102,11 +102,13 @@ BLINKED = ("      if (isCurrent()) {\n"
 # #348 (2 ธ.ค. 2569): โหลดของห้าจอการ์ดทำเครื่องหมายคำปฏิเสธว่าเป็นของการอ่าน และมีคอมเมนต์คั่นระหว่าง `if` กับบรรทัด
 # ตัวกลายของห้าจอนั้นจึงอ้างบรรทัดเดียว ความผิดคงเดิม · `evidence` ได้เครื่องหมายเดียวกันในวันเดียวกัน
 # (คอมเมนต์อยู่เหนือ `if` จึงไม่คั่น แต่บรรทัดเปลี่ยน) จึงใช้ค่าชุดเดียวกัน · `improvement` ไม่ได้แก้ จึงคง KEPT
-KEPT_READ = "        if (!error.expired) setNotice({ error: true, message: error.message, read: true })"
+# #350 (3 ธ.ค. 2569): บรรทัดนั้นเป็นบล็อก updater ของ #339 · KEPT_READ คือหัวของบล็อกสองบรรทัด ซึ่งไม่ซ้ำในหกแฟ้ม
+# ตัวกลายยังใส่ก่อน `if` ที่เดิม ความผิดคงเดิม · กวาดซ้ำใน #350
+KEPT_READ = "        if (!error.expired) {\n          setNotice(shown => {"
 BLANKED_READ = ("        setData(null)\n"
-                "        if (!error.expired) setNotice({ error: true, message: error.message, read: true })")
+                "        if (!error.expired) {\n          setNotice(shown => {")
 BLINKED_READ = ("        setData(d => { setTimeout(() => setData(d)); return null })\n"
-                "        if (!error.expired) setNotice({ error: true, message: error.message, read: true })")
+                "        if (!error.expired) {\n          setNotice(shown => {")
 
 MUTANTS = {
     'closblanks': ('clos', KEPT_READ, BLANKED_READ),

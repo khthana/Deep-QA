@@ -178,6 +178,10 @@ export default function Subjects() {
         // reads the sentence when the dialog goes, over the list it is about.
         if (waiting.current && waiting.current.of === key) {
           const said = waiting.current.said
+          // #350 (3 December 2569): this read landed, so the read's half of
+          // #339's pair has expired and the write's stays until it is read
+          // (#348's rule, applied to the pair).
+          setNotice(shown => (shown?.wrote ? { error: true, message: shown.wrote } : shown))
           setNotice(shown => (shown?.error && !shown.read ? shown : said))
         }
       }
@@ -188,7 +192,19 @@ export default function Subjects() {
     } catch (error) {
       // #348 (2 December 2569, the owner's answer ก): a read's refusal is
       // marked, so that a later read which lands drops it for its sentence.
-      if (isCurrent() && !error.expired) setNotice({ error: true, message: error.message, read: true })
+      // #350 (3 December 2569): #339's pair - a read's refusal said beside a
+      // write's that is still on the banner rather than over it, and a second
+      // refused read replacing the read's half. `Departments.js` carries the
+      // reasons.
+      if (isCurrent() && !error.expired) {
+        setNotice(shown => {
+          if (!shown?.error || shown.read) {
+            return { error: true, message: error.message, read: true }
+          }
+          const wrote = shown.wrote ?? shown.message
+          return { error: true, message: `${wrote} ${error.message}`, wrote }
+        })
+      }
       return false
     } finally {
       if (isCurrent()) {

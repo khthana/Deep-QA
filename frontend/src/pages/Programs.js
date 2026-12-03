@@ -192,6 +192,10 @@ export default function Programs() {
         // reads the sentence when the dialog goes, over the list it is about.
         if (waiting.current && waiting.current.of === key) {
           const said = waiting.current.said
+          // #350 (3 December 2569): this read landed, so the read's half of
+          // #339's pair has expired and the write's stays until it is read
+          // (#348's rule, applied to the pair).
+          setNotice(shown => (shown?.wrote ? { error: true, message: shown.wrote } : shown))
           setNotice(shown => (shown?.error && !shown.read ? shown : said))
         }
       }

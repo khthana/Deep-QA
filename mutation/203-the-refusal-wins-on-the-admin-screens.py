@@ -228,10 +228,12 @@ MOVED_ANYWAY = (
 # เป็นสองกิ่ง ความผิดคงเดิมทั้งก้อน คือวาดแล้วไม่พูดอะไรเลย (#203)
 # #324, 29 พ.ย. 2569 - เล็งใหม่ที่เดิม เพราะบรรทัดพูดเป็น updater ของ #337 แล้ว ความผิดคงเดิม
 # #341, 29 พ.ย. 2569 - เล็งใหม่ที่เดิมอีกครั้ง: กิ่ง `held` ของ #246 ออกไปแล้ว ความผิดคงเดิม
+# #350, 3 ธ.ค. 2569 - บรรทัดใหม่ที่ตัดครึ่งของการโหลดจากคู่ ใส่ใน FROM ความผิดคงเดิม กวาดซ้ำใน #350
 DREW_READS = (
     "        setData(answer)\n"
     "        if (waiting.current && waiting.current.of === key) {\n"
     "          const said = waiting.current.said\n"
+    "          setNotice(shown => (shown?.wrote ? { error: true, message: shown.wrote } : shown))\n"
     "          setNotice(shown => (shown?.error && !shown.read ? shown : said))\n"
     "        }\n"
 )

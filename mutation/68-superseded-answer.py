@@ -99,8 +99,8 @@ MUTANTS = {
         "      setLoading(false)\n      if (isCurrent()) {\n"),
     # คำขอที่ถูกแทนที่ไปแล้วล้มเหลว ขึ้นแบนเนอร์ทับรายการที่มาถึงเรียบร้อยดี
     "staleerrorwins": ("register",
-        "      if (isCurrent() && !error.expired) setNotice({ error: true, message: error.message, read: true })\n",
-        "      if (!error.expired) setNotice({ error: true, message: error.message, read: true })\n"),
+        "      if (isCurrent() && !error.expired) {\n        setNotice(shown => {\n",
+        "      if (!error.expired) {\n        setNotice(shown => {\n"),
 }
 
 main(FILES, MUTANTS)

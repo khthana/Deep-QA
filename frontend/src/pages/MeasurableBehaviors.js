@@ -88,7 +88,19 @@ export default function MeasurableBehaviors() {
       if (isCurrent()) {
         // #348 - a read's refusal, marked so that the next save may clear
         // it: that save's own reload reads the same list again (#347).
-        if (!error.expired) setNotice({ error: true, message: error.message, read: true })
+        // #350 (3 December 2569): #339's pair - a read's refusal said beside a
+        // write's that is still on the banner rather than over it, and a second
+        // refused read replacing the read's half. `Departments.js` carries the
+        // reasons.
+        if (!error.expired) {
+          setNotice(shown => {
+            if (!shown?.error || shown.read) {
+              return { error: true, message: error.message, read: true }
+            }
+            const wrote = shown.wrote ?? shown.message
+            return { error: true, message: `${wrote} ${error.message}`, wrote }
+          })
+        }
       }
       return false
     } finally {

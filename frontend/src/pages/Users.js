@@ -661,11 +661,16 @@ export default function Users() {
         // saved row is in the list for anyone to see. The sentence is read out
         // of the ref before the updater, because the `finally` below clears
         // the ref before React runs it.
+        // #350 (3 December 2569): the first `setNotice` below drops the read's
+        // half of #339's pair - this read has landed, and the write's half stays
+        // until it is read (#348's rule, applied to the pair). Up here so the
+        // mutants that quote the block quote no comment (#121).
         if (waiting.current && waiting.current.of === key) {
           if (formShown.current) {
             waiting.current = { ...waiting.current, held: true }
           } else {
             const said = waiting.current.said
+            setNotice(shown => (shown?.wrote ? { error: true, message: shown.wrote } : shown))
             setNotice(shown => (shown?.error && !shown.read ? shown : said))
           }
         }

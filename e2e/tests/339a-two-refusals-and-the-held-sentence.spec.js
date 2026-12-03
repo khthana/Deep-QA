@@ -51,7 +51,8 @@ const {
  * ## What this file does not say (#123)
  *
  * - The other six administration screens, whose `load` writes its refusal the
- *   same way: not measured, named in the sheet.
+ *   same way: not measured, named in the sheet. 3 December 2569: measured
+ *   and fixed by #350, with the seven card screens, in `350a`.
  * - Which order reads better, or whether the two belong on two lines - the
  *   owner's answer was *both*, and the order is the order they happened.
  */

@@ -211,10 +211,20 @@ export default function Students() {
       // show either holding it (#97). The hold came out and the banner's
       // condition is the one place left: the person reads the sentence when the
       // dialog goes, over the list it is about.
+      // #350 (3 December 2569): the first `setNotice` below drops the read's
+      // half of #339's pair - this read has landed, and the write's half stays
+      // until it is read (#348's rule, applied to the pair). Up here so the
+      // mutants that quote the block quote no comment (#121).
+      // No way in on this screen today (3 December 2569, `350a`): the pair is
+      // on the banner only while nothing covers it - there is no removal, and a
+      // save refused while the form is open says it in the form's own box - and
+      // every write this screen sends starts by clearing the banner (the add
+      // button, the import's `onStart`). Copied for the day that changes.
       if (isCurrent()) {
         setData(answer)
         if (waiting.current && waiting.current.of === key) {
           const said = waiting.current.said
+          setNotice(shown => (shown?.wrote ? { error: true, message: shown.wrote } : shown))
           setNotice(shown => (shown?.error && !shown.read ? shown : said))
         }
       }
@@ -225,7 +235,19 @@ export default function Students() {
     } catch (error) {
       // #348 (2 December 2569, the owner's answer ก): a read's refusal is
       // marked, so that a later read which lands drops it for its sentence.
-      if (isCurrent() && !error.expired) setNotice({ error: true, message: error.message, read: true })
+      // #350 (3 December 2569): #339's pair - a read's refusal said beside a
+      // write's that is still on the banner rather than over it, and a second
+      // refused read replacing the read's half. `Departments.js` carries the
+      // reasons.
+      if (isCurrent() && !error.expired) {
+        setNotice(shown => {
+          if (!shown?.error || shown.read) {
+            return { error: true, message: error.message, read: true }
+          }
+          const wrote = shown.wrote ?? shown.message
+          return { error: true, message: `${wrote} ${error.message}`, wrote }
+        })
+      }
       return false
     } finally {
       if (isCurrent()) {

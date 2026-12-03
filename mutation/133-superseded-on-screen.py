@@ -208,12 +208,14 @@ MUTANTS = {
         "        setPlos(rows)\n"
         "        if (waiting.current && waiting.current.of === program) {\n"
         "          const said = waiting.current.said\n"
+        "          setNotice(shown => (shown?.wrote ? { error: true, message: shown.wrote } : shown))\n"
         "          setNotice(shown => (shown?.error && !shown.read ? shown : said))\n"
         "        }\n"
         "      }\n",
         "      setPlos(rows)\n"
         "      if (waiting.current && waiting.current.of === program) {\n"
         "        const said = waiting.current.said\n"
+        "        setNotice(shown => (shown?.wrote ? { error: true, message: shown.wrote } : shown))\n"
         "        setNotice(shown => (shown?.error && !shown.read ? shown : said))\n"
         "      }\n"),
     # แผงที่มาของ PLO ที่ถูกกดแทนที่ไปแล้ว มาถึงทีหลังแล้วชนะ
