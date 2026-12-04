@@ -276,19 +276,20 @@ export default function RubricCriteria() {
     }
   }
 
+  // #356 (4 December 2569): `TeacherSection`'s shape, the owner's answer ก on
+  // #338 ข้อ 4 - the server's sentence in red and the way back below it, where
+  // a grey box with the link inside it stood until then.
   if (refusal) {
     return (
       <div className={`space-y-6 ${CARD}`}>
-        <div className="rounded-xl border border-gray-200 bg-white p-8 text-center shadow-sm">
-          <p className="text-sm text-slate-600">{refusal}</p>
-          <Link
-            to="/main/rubrics"
-            className={`mt-4 ${BACK_BUTTON}`}
-          >
-            <BackArrow />
-            กลับไปหน้าข้อมูล Rubric กลาง
-          </Link>
-        </div>
+        <Notice notice={{ error: true, message: refusal }} />
+        <Link
+          to="/main/rubrics"
+          className={BACK_BUTTON}
+        >
+          <BackArrow />
+          กลับไปหน้าข้อมูล Rubric กลาง
+        </Link>
       </div>
     )
   }

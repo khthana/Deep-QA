@@ -6,6 +6,7 @@ import ContentMotionDIV from '../components/ContentMotionDIV'
 import ImportPanel from '../components/ImportPanel'
 import PageHeader from '../components/PageHeader'
 import Notice from '../components/Notice'
+import { BackToTeaching } from '../components/BackButton'
 import {
   getWeights,
   saveWeights,
@@ -203,11 +204,15 @@ export default function GradingWeights() {
         <p className="text-sm text-slate-500">กำลังโหลดข้อมูล…</p>
       )}
 
+      {/* #356 - a read that left nothing drawn: the way back, under its sentence */}
+      {!loading && !data && <BackToTeaching />}
+
       {/* The screen stays mounted through a reload — as the seven teacher
           screens have too since #149. The import panel keeps its own
           report ("นำเข้าสำเร็จ 4 รายการ", or the per-row table), and a
           reload that unmounted the panel would wipe the report at the very
           moment it says what just happened. */}
+
       {data && (
         <>
           <PageHeader

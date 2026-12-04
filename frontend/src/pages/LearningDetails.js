@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom'
 
 import ContentMotionDIV from '../components/ContentMotionDIV'
 import Notice from '../components/Notice'
+import { BackToTeaching } from '../components/BackButton'
 import { BANDS, FLAG, figure, rangeOf, score } from '../lib/bands'
 import { getLearningDetails } from '../api/learningDetails'
 import { HiOutlineDocumentReport } from 'react-icons/hi'
@@ -117,6 +118,9 @@ export default function LearningDetails() {
       <Notice notice={notice} />
 
       {loading && !data && <p className="text-sm text-slate-500">กำลังโหลดข้อมูล…</p>}
+
+      {/* #356 - a read that left nothing drawn: the way back, under its sentence */}
+      {!loading && !data && <BackToTeaching />}
 
       {data && (
         <>

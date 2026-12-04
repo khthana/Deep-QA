@@ -244,6 +244,18 @@ export default function AchievementCriteria() {
 
       {loading && !data && <p className="text-sm text-slate-500">กำลังโหลดข้อมูล…</p>}
 
+      {/* #356 - a read that left nothing drawn: the way back to the list this
+          hangs from, the same link the data branch draws. */}
+      {!loading && !data && (
+        <Link
+          to={`/teacher/teacherDashboard/${sectionId}/courseOutcomes`}
+          className={BACK_BUTTON}
+        >
+          <BackArrow />
+          ผลการเรียนรู้รายวิชา
+        </Link>
+      )}
+
       {data && (
         <>
           <div>

@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom'
 
 import ContentMotionDIV from '../components/ContentMotionDIV'
 import Notice from '../components/Notice'
+import { BackToTeaching } from '../components/BackButton'
 import RadarChart, {
   MAX_AXES,
   MAX_COMPARISONS,
@@ -147,6 +148,8 @@ export default function SectionResults() {
       <ContentMotionDIV className={`space-y-4 ${CARD}`}>
         <Notice notice={notice} />
         {loading && <p className="text-sm text-slate-500">กำลังโหลดข้อมูล…</p>}
+        {/* #356 - a read that left nothing drawn: the way back, under its sentence */}
+        {!loading && <BackToTeaching />}
       </ContentMotionDIV>
     )
   }

@@ -15,6 +15,7 @@ import SearchBox from '../components/SearchBox'
 import { alsoOutside, SOME_IMPORTED_OUTSIDE } from '../lib/outsideTheFilter'
 import { outsideSearch } from '../lib/outsideTheSearch'
 import Notice from '../components/Notice'
+import { BackToTeaching } from '../components/BackButton'
 import GroupHistory from '../components/groups/GroupHistory'
 import {
   addToGroup,
@@ -477,6 +478,9 @@ export default function StudentGroups() {
       {!renaming && <Notice notice={notice} />}
 
       {loading && !data && <p className="text-sm text-slate-500">กำลังโหลดข้อมูล…</p>}
+
+      {/* #356 - a read that left nothing drawn: the way back, under its sentence */}
+      {!loading && !data && <BackToTeaching />}
 
       {data && (
         <>

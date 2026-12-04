@@ -4,6 +4,7 @@ import { HiOutlineArrowDownTray } from 'react-icons/hi2'
 
 import ContentMotionDIV from '../components/ContentMotionDIV'
 import Notice from '../components/Notice'
+import { BackToTeaching } from '../components/BackButton'
 import { exportAssessmentToPdf } from '../components/results/assessmentPdf'
 import { criterionLines, figure, score, verdictLabel } from '../lib/bands'
 import { getCloAssessment } from '../api/cloAssessment'
@@ -107,6 +108,9 @@ export default function CloAssessment() {
       {loading && !data && (
         <p className="text-sm text-slate-500">กำลังโหลดข้อมูล…</p>
       )}
+
+      {/* #356 - a read that left nothing drawn: the way back, under its sentence */}
+      {!loading && !data && <BackToTeaching />}
 
       {data && (
         <>
