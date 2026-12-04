@@ -108,7 +108,12 @@ export default function CloForm({ clo, plos, busy, onSubmit, onCancel }) {
         }}
         className="space-y-4"
       >
-        <div className="grid gap-4 sm:grid-cols-3">
+        {/* Laid out by `docs/ui-form-layout.md` (#357, from the walk of sheet
+            291 on 4 December 2569): the code is a short field (rule 2,
+            `md:w-32`, which holds the placeholder whole) and the PLO, being
+            a name, has a full-width line of its own (rule 4). The two
+            methods below stay side by side (rule 10), from `md` (rule 11). */}
+        <div className="space-y-4">
           <label className="block">
             <span className="mb-1 block text-sm text-gray-500">รหัส</span>
             <input
@@ -118,11 +123,11 @@ export default function CloForm({ clo, plos, busy, onSubmit, onCancel }) {
               placeholder="เช่น CLO-1"
               maxLength={50}
               aria-label="รหัสผลการเรียนรู้"
-              className="w-full rounded-lg border border-gray-300 p-2.5 text-sm text-gray-900"
+              className="w-full rounded-lg border border-gray-300 p-2.5 text-sm text-gray-900 md:w-32"
             />
           </label>
 
-          <label className="block sm:col-span-2">
+          <label className="block">
             <span className="mb-1 block text-sm text-gray-500">
               ผลการเรียนรู้ของหลักสูตรที่รองรับ
             </span>
@@ -155,7 +160,7 @@ export default function CloForm({ clo, plos, busy, onSubmit, onCancel }) {
           />
         </label>
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 md:grid-cols-2">
           <label className="block">
             <span className="mb-1 block text-sm text-gray-500">วิธีการสอน</span>
             <textarea

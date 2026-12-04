@@ -174,7 +174,10 @@ export default function OfferingForm({
     <ContentMotionDIV>
 
       <form onSubmit={submit} className="space-y-4">
-        <div className="grid gap-4 md:grid-cols-2">
+        {/* Both are names, so each has a full-width line of its own, the
+            grey box as much as the select (`docs/ui-form-layout.md` rule 4 -
+            #357, from the walk of sheet 291 on 4 December 2569). */}
+        <div className="space-y-4">
           <Field label="หลักสูตร">
             {usable.length > 1 ? (
               <select

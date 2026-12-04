@@ -94,7 +94,9 @@ export default function CriterionForm({ criterion, busy, onSubmit, onCancel }) {
         }}
         className="space-y-4"
       >
-        <label className="block sm:max-w-xs">
+        {/* A fixed set: a narrow select, `md:w-40` (`docs/ui-form-layout.md`
+            rule 4 - #357, from the walk of sheet 291 on 4 December 2569). */}
+        <label className="block">
           <span className="mb-1 block text-sm text-gray-500">
             ระดับการบรรลุผล
           </span>
@@ -103,7 +105,7 @@ export default function CriterionForm({ criterion, busy, onSubmit, onCancel }) {
             onChange={event => set('achievement_level', event.target.value)}
             disabled={sending}
             aria-label="ระดับการบรรลุผล"
-            className="w-full rounded-lg border border-gray-300 bg-white p-2.5 text-sm text-gray-900"
+            className="w-full rounded-lg border border-gray-300 bg-white p-2.5 text-sm text-gray-900 md:w-40"
           >
             <option value="" disabled>
               เลือกระดับ

@@ -104,7 +104,13 @@ export default function BehaviorForm({ behavior, busy, onSubmit, onCancel }) {
           />
         </label>
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        {/* Two fixed sets, so two narrow selects on one line from `md`
+            (`docs/ui-form-layout.md` rules 4 and 11 - #357, from the walk of
+            sheet 291 on 4 December 2569). The longest choice,
+            สร้างสรรค์/ออกแบบ, is 114px of text at 14px in 138 of room before
+            the arrow - measured, and still owed a look by eye
+            (`docs/acceptance/357-forms-to-the-layout-rules.md` row 6). */}
+        <div className="flex flex-col gap-4 md:flex-row">
           <label className="block">
             <span className="mb-1 block text-sm text-gray-500">ระดับพุทธิพิสัย</span>
             <select
@@ -112,7 +118,7 @@ export default function BehaviorForm({ behavior, busy, onSubmit, onCancel }) {
               onChange={event => set('cognitive_level', event.target.value)}
               disabled={sending}
               aria-label="ระดับพุทธิพิสัย"
-              className="w-full rounded-lg border border-gray-300 bg-white p-2.5 text-sm text-gray-900"
+              className="w-full rounded-lg border border-gray-300 bg-white p-2.5 text-sm text-gray-900 md:w-40"
             >
               <option value="" disabled>
                 เลือกระดับ
@@ -132,7 +138,7 @@ export default function BehaviorForm({ behavior, busy, onSubmit, onCancel }) {
               onChange={event => set('learning_activity', event.target.value)}
               disabled={sending}
               aria-label="กิจกรรมการเรียนรู้"
-              className="w-full rounded-lg border border-gray-300 bg-white p-2.5 text-sm text-gray-900"
+              className="w-full rounded-lg border border-gray-300 bg-white p-2.5 text-sm text-gray-900 md:w-40"
             >
               <option value="" disabled>
                 เลือกประเภท

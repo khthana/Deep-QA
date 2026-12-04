@@ -152,7 +152,12 @@ export default function ActivityForm({ activity, categories, clos, weeks, busy, 
           />
         </label>
 
-        <div className="grid gap-4 sm:grid-cols-3">
+        {/* Laid out by `docs/ui-form-layout.md` (#357, from the walk of sheet
+            291 on 4 December 2569): the type is a fixed set (rule 4,
+            `md:w-40`) and the full score a short field (rule 2, `md:w-32`),
+            side by side from `md` (rule 11); the score category is a name
+            and has a full-width line of its own (rule 4). */}
+        <div className="flex flex-col gap-4 md:flex-row">
           <label className="block">
             <span className="mb-1 block text-sm text-gray-500">ประเภท</span>
             <select
@@ -160,7 +165,7 @@ export default function ActivityForm({ activity, categories, clos, weeks, busy, 
               onChange={event => set('activity_type', event.target.value)}
               disabled={sending}
               aria-label="ประเภท"
-              className="w-full rounded-lg border border-gray-300 bg-white p-2.5 text-sm text-gray-900"
+              className={`w-full rounded-lg border border-gray-300 bg-white p-2.5 text-sm text-gray-900 ${CHOICE}`}
             >
               <option value="individual">งานเดี่ยว</option>
               <option value="group">งานกลุ่ม</option>
@@ -177,10 +182,12 @@ export default function ActivityForm({ activity, categories, clos, weeks, busy, 
               onChange={event => set('score_number', event.target.value)}
               disabled={sending}
               aria-label="คะแนนเต็ม"
-              className="w-full rounded-lg border border-gray-300 p-2.5 text-sm text-gray-900"
+              className={`w-full rounded-lg border border-gray-300 p-2.5 text-sm text-gray-900 ${SHORT}`}
             />
           </label>
+        </div>
 
+        <div className="space-y-4">
           <label className="block">
             <span className="mb-1 block text-sm text-gray-500">หมวดคะแนน</span>
             <select
@@ -200,7 +207,9 @@ export default function ActivityForm({ activity, categories, clos, weeks, busy, 
           </label>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-3">
+        {/* The two dates `md:w-40`, side by side (rule 7); the week names
+            its topic, so it has a full-width line of its own (rule 4). */}
+        <div className="flex flex-col gap-4 md:flex-row">
           <label className="block">
             <span className="mb-1 block text-sm text-gray-500">วันที่ประกาศ (ไม่บังคับ)</span>
             <input
@@ -209,7 +218,7 @@ export default function ActivityForm({ activity, categories, clos, weeks, busy, 
               onChange={event => set('announcement_date', event.target.value)}
               disabled={sending}
               aria-label="วันที่ประกาศ"
-              className="w-full rounded-lg border border-gray-300 p-2.5 text-sm text-gray-900"
+              className={`w-full rounded-lg border border-gray-300 p-2.5 text-sm text-gray-900 ${CHOICE}`}
             />
           </label>
 
@@ -221,10 +230,12 @@ export default function ActivityForm({ activity, categories, clos, weeks, busy, 
               onChange={event => set('deadline_date', event.target.value)}
               disabled={sending}
               aria-label="กำหนดส่ง"
-              className="w-full rounded-lg border border-gray-300 p-2.5 text-sm text-gray-900"
+              className={`w-full rounded-lg border border-gray-300 p-2.5 text-sm text-gray-900 ${CHOICE}`}
             />
           </label>
+        </div>
 
+        <div className="space-y-4">
           <label className="block">
             <span className="mb-1 block text-sm text-gray-500">สัปดาห์ในแผนการสอน (ไม่บังคับ)</span>
             <select
@@ -384,6 +395,11 @@ const EMPTY = {
 }
 
 /** timestamptz on the wire, `yyyy-mm-dd` in the field. */
+// #357's widths (`docs/ui-form-layout.md` rules 2, 4 and 7), copied per file
+// as #290's are (#68).
+const SHORT = 'md:w-32'
+const CHOICE = 'md:w-40'
+
 const dateField = value => (value ? String(value).slice(0, 10) : '')
 
 /** The sixth criterion: an edit opens on what is there, rows and all. */

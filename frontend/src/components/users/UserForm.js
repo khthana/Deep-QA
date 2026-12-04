@@ -240,14 +240,15 @@ const labelling = 'mb-1 block text-sm text-gray-500'
  * the label wrapping it whole, because the label is its accessible name (rule
  * 3, #180).
  */
-// The two dates: a date is a fixed-width value, so the field is as narrow as
-// rule 4's fixed-set dropdowns (`md:w-40`) - the implementer's reading, since
-// the rules name no width for a date.
+// The two dates: `md:w-40`, paired on one line - the implementer's reading
+// when it was written, and the owner's rule 7 since the walk of 4 December
+// 2569 (`docs/acceptance/291-form-layout-walk.md` row 3).
 const DATE = 'md:w-40'
 const WIDE = 'md:col-span-2'
 const WHOLE = 'md:col-span-3'
 // A password is typed, not stored to be read: as wide as #290's widest code
-// field (rule 5), which is this implementer's choice and not the owner's.
+// field (rule 5) - the implementer's choice when it was written, and the
+// owner's rule 8 since the walk of 4 December 2569 (sheet 291 row 4).
 const SHORT_PASSWORD = 'md:w-48'
 
 function Field({ label, children, span = '', width }) {

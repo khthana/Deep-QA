@@ -50,11 +50,21 @@ const field =
   'block w-full rounded-lg border border-gray-300 p-2.5 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100'
 const labelling = 'mb-1 block text-sm text-gray-500'
 
-function Field({ label, children, hint }) {
+/*
+ * Laid out by `docs/ui-form-layout.md` (#357, from the walk of sheet 291 on
+ * 4 December 2569): the two names each have a full-width line (rule 1), and
+ * the weight and the order are short fields (rule 2, `md:w-32`) side by side
+ * from `md` (rule 11). `width` narrows the control alone and leaves the label
+ * and the hint whole, because the label is its accessible name (#290's
+ * `Field`, rule 3, #180).
+ */
+const SHORT = 'md:w-32'
+
+function Field({ label, children, hint, width }) {
   return (
     <label className="block">
       <span className={labelling}>{label}</span>
-      {children}
+      {width ? <span className={`block ${width}`}>{children}</span> : children}
       {hint && <span className="mt-1 block text-xs text-slate-500">{hint}</span>}
     </label>
   )
@@ -100,7 +110,7 @@ export default function CriterionForm({ value, rubric, busy, onSave, onCancel })
       </p>
 
       <form onSubmit={submit} className="space-y-4">
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="space-y-4">
           <Field label="ชื่อเกณฑ์ (ภาษาไทย)">
             <input
               className={field}
@@ -126,8 +136,12 @@ export default function CriterionForm({ value, rubric, busy, onSave, onCancel })
           </Field>
         </div>
 
-        <div className="grid gap-4 md:grid-cols-2">
-          <Field label="น้ำหนัก" hint="มากกว่า 0 และไม่เกิน 999.99 ทศนิยมไม่เกินสองตำแหน่ง">
+        <div className="flex flex-col gap-4 md:flex-row">
+          <Field
+            label="น้ำหนัก"
+            hint="มากกว่า 0 และไม่เกิน 999.99 ทศนิยมไม่เกินสองตำแหน่ง"
+            width={SHORT}
+          >
             <input
               className={field}
               type="number"
@@ -141,7 +155,11 @@ export default function CriterionForm({ value, rubric, busy, onSave, onCancel })
             />
           </Field>
 
-          <Field label="ลำดับการแสดงผล" hint="เรียงจากน้อยไปมาก ลำดับเท่ากันจะเรียงตามลำดับที่เพิ่ม">
+          <Field
+            label="ลำดับการแสดงผล"
+            hint="เรียงจากน้อยไปมาก ลำดับเท่ากันจะเรียงตามลำดับที่เพิ่ม"
+            width={SHORT}
+          >
             <input
               className={field}
               type="number"

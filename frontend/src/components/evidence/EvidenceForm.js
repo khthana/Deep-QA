@@ -91,14 +91,24 @@ export default function EvidenceForm({ evidence, types, maxBytes, busy, onSubmit
     // The box is `components/FormDialog.js`' since #334 (1 December 2569): the
     // form is a dialog over the list.
     <form onSubmit={submit} className="space-y-4">
-      <div className="grid gap-4 sm:grid-cols-2">
+      {/* Laid out by `docs/ui-form-layout.md` (#357, from the walk of sheet
+          291 on 4 December 2569): the type is a fixed set, so its select is
+          narrow (rule 4); the file is full width (rule 9), and the
+          description, a sentence somebody types, keeps the full width it
+          had. Rule 4's `md:w-40` is the implementer's choice of width,
+          and it does not hold the longest type, ตัวอย่างผลงานระดับต้องปรับปรุง -
+          184px of text at 14px, plus the padding and the arrow, wants about
+          225 - so the type takes `md:w-60`. `block`, because the label's
+          words are an inline span here and a select no longer full width
+          would otherwise sit on their line. */}
+      <div className="space-y-4">
         <label className="block text-sm">
           <span className="text-slate-600">ประเภทหลักฐาน</span>
           <select
             value={type}
             onChange={event => setType(event.target.value)}
             disabled={sending}
-            className="mt-1 w-full rounded-lg border border-gray-300 p-2 text-sm text-gray-900"
+            className="mt-1 block w-full rounded-lg border border-gray-300 p-2 text-sm text-gray-900 md:w-60"
           >
             {types.map(entry => (
               <option key={entry.evidence_type} value={entry.evidence_type}>

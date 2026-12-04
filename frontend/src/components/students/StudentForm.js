@@ -44,11 +44,27 @@ const field =
 const labelling = 'mb-1 block text-sm text-gray-500'
 const derived = 'block rounded-lg bg-gray-100 p-2.5 text-sm text-gray-900'
 
-function Field({ label, children }) {
+/*
+ * Laid out by `docs/ui-form-layout.md` (#357, from the walk of sheet 291 on
+ * 4 December 2569): the code is a short field (rule 2, `md:w-32`) on the top
+ * line with the year it works out to; the first and last name share a line
+ * (rule 6); the programme is a name and has a line of its own (rule 4); and
+ * the department, being a name too, is as wide as the programme it follows.
+ * The year's width is the implementer's choice, which the owner left open:
+ * `md:w-48`, wide enough for its empty text, as rule 5 widens a code field
+ * whose placeholder is cut. Side by side from `md` (rule 11).
+ *
+ * `width` narrows the control alone and leaves the label wrapping it whole,
+ * because the label is its accessible name (#290's `Field`, rule 3, #180).
+ */
+const SHORT = 'md:w-32'
+const YEAR = 'md:w-48'
+
+function Field({ label, children, width }) {
   return (
     <label className="block">
       <span className={labelling}>{label}</span>
-      {children}
+      {width ? <span className={`block ${width}`}>{children}</span> : children}
     </label>
   )
 }
@@ -121,8 +137,8 @@ export default function StudentForm({ programs, departments, busy, onSave, onCan
           (29 November 2569): the form is a dialog over the list. */}
 
       <form onSubmit={submit} className="space-y-4">
-        <div className="grid gap-4 md:grid-cols-2">
-          <Field label="รหัสนักศึกษา">
+        <div className="flex flex-col gap-4 md:flex-row">
+          <Field label="รหัสนักศึกษา" width={SHORT}>
             <input
               className={field}
               value={draft.student_id}
@@ -137,11 +153,13 @@ export default function StudentForm({ programs, departments, busy, onSave, onCan
           </Field>
           {/* Derived, not entered — the seventh criterion, said on the screen
               rather than only in the server. */}
-          <Field label="ปีที่เข้าศึกษา">
+          <Field label="ปีที่เข้าศึกษา" width={YEAR}>
             <span className={derived}>
               {admissionYearOf(draft.student_id.trim()) || 'คำนวณจากรหัสนักศึกษา'}
             </span>
           </Field>
+        </div>
+        <div className="grid gap-4 md:grid-cols-2">
           <Field label="ชื่อ">
             <input
               className={field}
@@ -162,6 +180,8 @@ export default function StudentForm({ programs, departments, busy, onSave, onCan
               required
             />
           </Field>
+        </div>
+        <div className="space-y-4">
           <Field label="หลักสูตร">
             <select
               className={field}
