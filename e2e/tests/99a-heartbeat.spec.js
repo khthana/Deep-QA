@@ -151,8 +151,17 @@ test('typing again within five minutes does not send a second', async ({ page })
 // The click on sign-out is the click that sends the heartbeat, when five
 // minutes have gone. Its answer is held; the sign-out must not leave until it
 // has landed, or a renewed cookie arriving after it signs the browser back in.
+//
+// No form is opened here. Until #338 (4 December 2569) this row opened one, and
+// since #329 that form is a dialog: drawn inside the card, its cover let a press
+// through to the menu. Drawn into `body`, it covers the whole page, which is the
+// owner's answer of that day (ก) - so a press on sign-out with a dialog open
+// lands on the cover. The form was never this row's claim; the grant row below
+// signs in on the moveable clock the same way.
 test('signing out waits for a heartbeat that is still out', async ({ page }) => {
-  await atAnOpenForm(page);
+  await page.clock.install();
+  await signIn(page, ACCOUNTS.teacherOne);
+  await expect(page.getByRole('button', { name: 'ออกจากระบบ' })).toBeVisible();
   const beat = await gate(page, HEARTBEAT, isWrite, { success: {} });
   const logout = await gate(page, LOGOUT, isWrite, { success: {} });
   let loggedOut = false;

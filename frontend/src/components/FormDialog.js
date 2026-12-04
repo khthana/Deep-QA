@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 
 import ContentMotionDIV from './ContentMotionDIV'
 import Notice from './Notice'
@@ -26,7 +27,9 @@ import useModalFocus from './useModalFocus'
  * `Notice` is behind the cover, and what lands there while this is open is
  * read once it closes (#307's answer, `pages/Users.js`).
  *
- * Three behaviours the ticket asked for and `AddUserDialog` does not have:
+ * Three behaviours the ticket asked for and `AddUserDialog` did not have, and
+ * one #338 added. Since #338 (3 December 2569) `AddUserDialog` has all of them
+ * but the first:
  *
  * - **Escape does nothing while `saving`.** The ticket's words: Escape closes
  *   *when no save is out*. ยกเลิก inside the form is a different control and
@@ -43,6 +46,20 @@ import useModalFocus from './useModalFocus'
  *   was asked.
  * - **`!m-0` on the cover**, which `AddUserDialog` has too: the page's
  *   `space-y-6` would otherwise push a `fixed inset-0` cover 24 px down (#274).
+ *   True while the cover was drawn inside the card; since #338 its parent is
+ *   `body` and the class does nothing. It stays because the mutants that put
+ *   the cover back in the card (`338:s338formdialoginline`) are the code before
+ *   #338, which had it.
+ * - **Drawn into `document.body`** (#338, 3 December 2569). Mounted where the
+ *   page writes it, the cover is a child of the card's `space-y-6`, and on the
+ *   ten screens that write it first among the card's children it made the
+ *   title after it a second child, which gains the 24 px margin - the card
+ *   jumped down behind the cover as it opened. `!m-0` above took the cover's
+ *   own margin off and could not take its sibling's. A portal takes the cover
+ *   out of the card, so where a screen writes it no longer moves anything.
+ *   It also covers the whole page: inside the card a press reached the menu
+ *   beside it, and since #338 it lands on the cover, as the focus trap
+ *   already kept the keyboard out - the owner's answer of 4 December 2569.
  */
 export default function FormDialog({ title, notice, saving = false, onCancel, children }) {
   const box = useRef(null)
@@ -74,7 +91,7 @@ export default function FormDialog({ title, notice, saving = false, onCancel, ch
     [opener],
   )
 
-  return (
+  return createPortal(
     <ContentMotionDIV className="fixed inset-0 z-[9998] !m-0 flex items-center justify-center bg-black/50 px-4 backdrop-blur-sm">
       <div
         ref={box}
@@ -94,6 +111,7 @@ export default function FormDialog({ title, notice, saving = false, onCancel, ch
         )}
         {children}
       </div>
-    </ContentMotionDIV>
+    </ContentMotionDIV>,
+    document.body,
   )
 }

@@ -1,4 +1,5 @@
-import { useId, useRef } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 
 import ContentMotionDIV from '../ContentMotionDIV'
 import Notice from '../Notice'
@@ -25,6 +26,14 @@ import UserForm from './UserForm'
  * the cover, so `Users.js` hands it here and stops drawing its own - a refusal
  * of this save is read where the person is, and drawn once.
  *
+ * Since #338 (3 December 2569) two things `FormDialog` does are done here too,
+ * the ticket having found the two dialogs #319 made look alike behaving
+ * differently: the focus goes back to what opened this when it goes - it was
+ * left on `BODY` - and it is drawn into `document.body`, so the cover is no
+ * child of the page's `space-y-6` and does not move the card behind it.
+ * `FormDialog` carries the reasons; it is not used here because its Escape
+ * waits for the save, and this one's does not (#336).
+ *
  * Since #307 (25 November 2569) `notice` is this save's own refusal and no
  * longer the page's whole notice - a refusal of anything else drawn here read
  * as this save being refused. The page keeps those until this closes.
@@ -33,9 +42,22 @@ export default function AddUserDialog({ notice, onSubmit, onCancel, busy }) {
   const box = useRef(null)
   const titleId = useId()
 
+  // Whatever held the focus when this opened - read during the first render,
+  // before `useModalFocus` moves it into the box (`FormDialog`).
+  const [opener] = useState(() => document.activeElement)
+
   useModalFocus(box, true, onCancel)
 
-  return (
+  // Declared after `useModalFocus`, so the trap is gone before this moves the
+  // focus (`FormDialog`).
+  useEffect(
+    () => () => {
+      if (opener && opener !== document.body && opener.isConnected) opener.focus()
+    },
+    [opener],
+  )
+
+  return createPortal(
     <ContentMotionDIV className="fixed inset-0 z-[9998] !m-0 flex items-center justify-center bg-black/50 px-4 backdrop-blur-sm">
       <div
         ref={box}
@@ -55,6 +77,7 @@ export default function AddUserDialog({ notice, onSubmit, onCancel, busy }) {
         )}
         <UserForm user={null} onSubmit={onSubmit} onCancel={onCancel} busy={busy} />
       </div>
-    </ContentMotionDIV>
+    </ContentMotionDIV>,
+    document.body,
   )
 }

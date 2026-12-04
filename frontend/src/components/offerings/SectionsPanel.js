@@ -311,7 +311,10 @@ export default function SectionsPanel({
         the box rather than to the page. Outside it the cover does not depend
         on the animation having finished. A sibling in a fragment, so the
         motion box's lines keep their indentation and every mutant anchored
-        on them stays where it was (#249, #294, #313). */}
+        on them stays where it was (#249, #294, #313). Since #338
+        (3 December 2569) `FormDialog` draws into `document.body`, so the
+        transform no longer reaches the cover wherever this is written; the
+        placement stays, being what those anchors quote. */}
     {renaming !== null && (
       <FormDialog
         title={`แก้ไขเลขกลุ่มเรียน ${renaming.section_number}`}
