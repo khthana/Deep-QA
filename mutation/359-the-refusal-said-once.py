@@ -52,7 +52,7 @@
 | `338:s338formdialoginline` | ไม่มี | — | ผ่าน — หน้าต่างวาดในหน้าแทน portal Escape ยังปิด |
 | `338:s338adduserinline` | ไม่มี | — | ผ่าน — เหมือน `s338nofocusback` |
 
-ผล: (ยังไม่รัน)
+ผล 5 ธ.ค. 2569 (`_local/sweep359c.txt`): **ตรงคำทำนายทั้งสิบตัว** และ tree สะอาดหลังทุกตัว · `s319listreplaced` 2 ล้ม (76 · 94) · `s319escapewhilesaving` 1 ล้ม (117) · `s319nofocusback` 2 ล้ม (85 · 101) · `s319refusalonpage` 2 ล้ม (122 · 140) · `s321notmodal` 1 ล้ม (74) · `s336departmentspagewide` 1 ล้ม (172) · `s336departmentsnevercleared` **2 ล้ม** (125 · 149 — ตัวที่ตายเพิ่ม ที่การจัดของ row 4) · `s338nofocusback` `s338formdialoginline` `s338adduserinline` 5 ผ่าน
 """
 
 from harness import main

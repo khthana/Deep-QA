@@ -42,6 +42,8 @@
 | `s336programspagewide` | `320a` | 1 ล้ม 3 ผ่าน | row 4 บรรทัด 143 — `'Escape in a form whose own save is not out'` |
 | `s336programsnevercleared` | `320a` | 1 ล้ม 3 ผ่าน | row 3 บรรทัด 120 — `'Escape once it has answered'` |
 
+**5 ธ.ค. 2569 (#359):** `319a` row 4 ได้ Escape หลังคำปฏิเสธตอบ และ `s336departmentsnevercleared` ตายที่นั่นด้วย — 2 ล้ม 3 ผ่าน, row 4 บรรทัด 149 `'Escape once it has answered'` ตามคำทำนาย · เป็นการตายที่**การจัด**ของข้อยืนยัน *ครั้งเดียว* (#266) จึงไม่เปลี่ยนสิ่งที่ใบ `319` อ้าง · บันทึกเต็มอยู่ใน `mutation/359-the-refusal-said-once.py`
+
 `319:s319escapewhilesaving` ไม่ได้เล็งใหม่ — บรรทัดที่มันแก้อยู่ใน `FormDialog.js` ซึ่งการแก้นี้ไม่แตะ
 `saving` ยังเป็นค่าที่ส่งเข้ามา เปลี่ยนแค่ว่าหน้าส่งอะไร
 """
