@@ -25,7 +25,15 @@
 
 ## การกวาด — บันทึกผล
 
-(ยังไม่รัน)
+รอบแรก 5 ธ.ค. 2569 (`_local/sweep359.txt`) ตรงคำทำนายทั้งสามตัว:
+
+| มัตแตนต์ | spec | ผล | ตายที่ |
+|---|---|---|---|
+| `s359departmentstwice` | `319a` | 5 ผ่าน — **รอดตามคำทำนาย** | — |
+| `s359programstwice` | `320a` | 1 ล้ม 3 ผ่าน | row 3 บรรทัด 121 `'the refusal on the page once the dialog has gone'` |
+| `s359subjectstwice` | `321a` | 1 ล้ม 4 ผ่าน | row 3 บรรทัด 122 `'the refusal on the page once the dialog has gone'` |
+
+แล้ว `319a` row 4 ได้ Escape และข้อยืนยันเดียวกันหลังปิดหน้าต่าง รอบที่สองวันเดียวกัน (`_local/sweep359b.txt`): `319a` สะอาด 5 ผ่าน · `s359departmentstwice` 1 ล้ม 4 ผ่าน — row 4 บรรทัด 150 `'the refusal on the page once the dialog has gone'`
 """
 
 from harness import main

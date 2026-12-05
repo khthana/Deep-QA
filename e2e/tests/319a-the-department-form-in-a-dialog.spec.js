@@ -142,6 +142,12 @@ test('row 4: a refusal is drawn inside the dialog, once, over what was typed', a
   // and a second copy there would be a sentence nobody can read.
   expect(await page.getByRole('alert').count(), 'alerts on the page').toBe(1);
   await expect(dialog(page, ADD).getByLabel('รหัสภาควิชา')).toHaveValue('Z9');
+
+  // #359: that banner is not drawn while the dialog is open, so a copy written
+  // there too shows only once the dialog has gone - read it then.
+  await page.keyboard.press('Escape');
+  await expect(dialog(page, ADD), 'Escape once it has answered').toHaveCount(0);
+  expect(await page.getByText(REFUSED).count(), 'the refusal on the page once the dialog has gone').toBe(0);
 });
 
 test("row 5: Escape puts away a form whose own save is not out, while another opening's save still is", async ({
